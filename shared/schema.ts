@@ -1,0 +1,97 @@
+import { sql } from "drizzle-orm";
+import { pgTable, text, varchar, integer, timestamp, boolean } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod";
+
+export const users = pgTable("users", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  email: text("email").notNull().unique(),
+  name: text("name"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const intakeResponses = pgTable("intake_responses", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id),
+  email: text("email").notNull(),
+  sleepQuality: text("sleep_quality").notNull(), // great, okay, poor
+  energyLevel: text("energy_level").notNull(), // steady, variable, low
+  digestionHealth: text("digestion_health").notNull(), // good, bloated, uncomfortable
+  eatingHabits: text("eating_habits").notNull(), // mindful, mixed, quick
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const dailyLogs = pgTable("daily_logs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id),
+  date: text("date").notNull(), // YYYY-MM-DD format
+  waterIntake: integer("water_intake").default(0), // glasses
+  mood: text("mood"), // emoji values or numeric scale
+  sleepHours: text("sleep_hours"), // decimal hours like "7.5"
+  gutHealth: text("gut_health"), // bloated, irregular, good, great
+  mealsLogged: text("meals_logged").array().default(sql`'{}'::text[]`), // array of meal descriptions
+  habitCompleted: boolean("habit_completed").default(false),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const userHabits = pgTable("user_habits", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id),
+  habitType: text("habit_type").notNull(), // morning_hydration, mindful_eating, etc
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insights = pgTable("insights", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  insightType: text("insight_type").notNull(), // sleep, digestion, energy, etc
+  recommendation: text("recommendation"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Insert schemas
+export const insertUserSchema = createInsertSchema(users).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertIntakeResponseSchema = createInsertSchema(intakeResponses).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertDailyLogSchema = createInsertSchema(dailyLogs).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertUserHabitSchema = createInsertSchema(userHabits).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertInsightSchema = createInsertSchema(insights).omit({
+  id: true,
+  createdAt: true,
+});
+
+// Types
+export type User = typeof users.$inferSelect;
+export type InsertUser = z.infer<typeof insertUserSchema>;
+
+export type IntakeResponse = typeof intakeResponses.$inferSelect;
+export type InsertIntakeResponse = z.infer<typeof insertIntakeResponseSchema>;
+
+export type DailyLog = typeof dailyLogs.$inferSelect;
+export type InsertDailyLog = z.infer<typeof insertDailyLogSchema>;
+
+export type UserHabit = typeof userHabits.$inferSelect;
+export type InsertUserHabit = z.infer<typeof insertUserHabitSchema>;
+
+export type Insight = typeof insights.$inferSelect;
+export type InsertInsight = z.infer<typeof insertInsightSchema>;
