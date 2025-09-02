@@ -101,7 +101,7 @@ const questions = [
   },
   {
     id: "foodReactions",
-    message: "Finally, let's understand how different foods affect you. What do you notice about your food preferences and reactions? Select all that apply:",
+    message: "Let's understand how different foods affect you. What do you notice about your food preferences and reactions? Select all that apply:",
     multiChoice: true,
     options: [
       { text: "Dairy products make me feel heavy or congested 🥛", value: "dairy_sensitivity" },
@@ -111,6 +111,22 @@ const questions = [
       { text: "I crave sweet foods frequently 🍯", value: "sweet_cravings" },
       { text: "Caffeine makes me jittery or anxious ☕", value: "caffeine_sensitivity" },
       { text: "I feel great after eating most foods 😊", value: "good_food_tolerance" }
+    ]
+  },
+  {
+    id: "dietaryRestrictions",
+    message: "Almost done! Do you follow any specific dietary preferences or have restrictions I should know about? This helps me tailor your recommendations perfectly. Select all that apply:",
+    multiChoice: true,
+    options: [
+      { text: "I eat everything with no restrictions 🍽️", value: "no_restrictions" },
+      { text: "Vegetarian (no meat or fish) 🌱", value: "vegetarian" },
+      { text: "Vegan (no animal products) 🌿", value: "vegan" },
+      { text: "Gluten-free or gluten sensitive 🌾", value: "gluten_free" },
+      { text: "Dairy-free or lactose intolerant 🥛", value: "dairy_free" },
+      { text: "Low FODMAP for digestive issues 🥬", value: "low_fodmap" },
+      { text: "Keto or low-carb lifestyle 🥑", value: "keto_low_carb" },
+      { text: "Intermittent fasting practice ⏰", value: "intermittent_fasting" },
+      { text: "Nut allergies or sensitivities 🥜", value: "nut_allergies" }
     ]
   },
   {

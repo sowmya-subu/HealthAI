@@ -157,25 +157,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
   return httpServer;
 }
 
-// Rule-based insights generation
+// Enhanced Ayurvedic insights generation
 async function generateInsights(userId: string, responses: any) {
   const insights = [];
 
-  // Sleep insight - check if any sleep issues are selected
+  // Determine dosha tendencies based on responses
+  const doshaProfile = determineDoshaProfile(responses);
+
+  // Sleep insight with Ayurvedic perspective
   const sleepIssues = responses.sleepQuality || [];
   if (sleepIssues.includes("trouble_falling_asleep") || sleepIssues.includes("frequent_waking") || sleepIssues.includes("not_enough_hours")) {
-    let description = "Your sleep challenges might be affecting your digestive rhythm. Your gut has its own clock, and irregular sleep can throw it off balance.";
-    let recommendation = "Try winding down 30 minutes earlier with some herbal tea.";
+    let description = "Your sleep challenges might indicate an imbalance that affects your digestive rhythm. In Ayurveda, we see sleep as deeply connected to your nervous system and gut health.";
+    let recommendation = "Create a calming bedtime routine with warm herbal tea (chamomile or tulsi) 30 minutes before sleep.";
     
-    if (sleepIssues.includes("trouble_falling_asleep")) {
-      recommendation = "Create a calming bedtime routine with herbal tea or gentle stretching.";
-    } else if (sleepIssues.includes("frequent_waking")) {
-      recommendation = "Consider avoiding screens 1 hour before bed and keeping your room cool.";
+    if (doshaProfile.primary === 'vata') {
+      recommendation = "Your constitution benefits from consistent bedtime routines. Try warm sesame oil foot massage and avoid screens after sunset.";
+    } else if (doshaProfile.primary === 'pitta') {
+      recommendation = "Cool down with coconut oil on your temples and avoid stimulating activities before bed. Keep your room cool.";
+    } else if (doshaProfile.primary === 'kapha') {
+      recommendation = "Light evening activities and avoiding heavy meals 3 hours before sleep will help. Try ginger tea before bed.";
     }
     
     const sleepInsight = await storage.createInsight({
       userId,
-      title: "Sleep Pattern Insight",
+      title: "Ayurvedic Sleep Insight",
       description,
       insightType: "sleep",
       recommendation
@@ -183,76 +188,178 @@ async function generateInsights(userId: string, responses: any) {
     insights.push(sleepInsight);
   }
 
-  // Digestion insight - check for digestive issues
-  const digestionIssues = responses.digestionHealth || [];
-  if (digestionIssues.includes("bloating") || digestionIssues.includes("discomfort") || digestionIssues.includes("irregularity")) {
-    let description = "I noticed you mentioned some digestive discomfort. This often connects to eating patterns and stress levels. Small changes can make a big difference.";
-    let recommendation = "Try eating your largest meal when you're most relaxed.";
-    
-    if (digestionIssues.includes("bloating")) {
-      recommendation = "Try eating smaller portions and chewing more slowly. Avoid drinking large amounts with meals.";
-    } else if (digestionIssues.includes("irregularity")) {
-      recommendation = "Increase fiber intake gradually and ensure you're drinking enough water throughout the day.";
-    }
-    
-    const digestionInsight = await storage.createInsight({
+  // Digestive Fire (Agni) insight
+  const digestiveFire = responses.digestiveFire || [];
+  const eliminationPatterns = responses.eliminationPatterns || [];
+  
+  if (digestiveFire.includes("weak_appetite") || eliminationPatterns.includes("constipated") || eliminationPatterns.includes("irregular_timing")) {
+    const agniInsight = await storage.createInsight({
       userId,
-      title: "Digestion Connection",
-      description,
+      title: "Your Digestive Fire (Agni)",
+      description: "Your responses suggest your digestive fire could use some gentle strengthening. In Ayurveda, strong agni is the foundation of good health and vitality.",
       insightType: "digestion",
-      recommendation
+      recommendation: "Start meals with a small piece of fresh ginger with a pinch of rock salt 15 minutes before eating to kindle your digestive fire."
     });
-    insights.push(digestionInsight);
+    insights.push(agniInsight);
   }
 
-  // Energy insight - check for energy issues
-  const energyIssues = responses.energyLevel || [];
-  if (energyIssues.includes("morning_fatigue") || energyIssues.includes("afternoon_crashes") || energyIssues.includes("evening_dips")) {
-    let description = "Your energy patterns suggest your body might benefit from more consistent meal timing and gentle movement throughout the day.";
-    let recommendation = "Consider eating smaller, more frequent meals and taking short walks after eating.";
+  // Constitution-based insight
+  const bodyConstitution = responses.bodyConstitution || [];
+  const foodReactions = responses.foodReactions || [];
+  
+  if (bodyConstitution.length > 0) {
+    let title = "Your Natural Constitution";
+    let description = "";
+    let recommendation = "";
     
-    if (energyIssues.includes("afternoon_crashes")) {
-      recommendation = "Try having a protein-rich lunch and avoid heavy carbs in the afternoon.";
-    } else if (energyIssues.includes("morning_fatigue")) {
-      recommendation = "Consider having a light dinner earlier in the evening and staying hydrated.";
+    if (doshaProfile.primary === 'vata') {
+      description = "Based on your responses, you show Vata qualities - likely creative, energetic, but sensitive to cold and changes. Your nervous system needs grounding.";
+      recommendation = "Focus on warm, moist, grounding foods. Establish regular meal times and favor cooked foods over raw.";
+    } else if (doshaProfile.primary === 'pitta') {
+      description = "You show Pitta characteristics - likely goal-oriented with good metabolism but sensitive to heat and intensity. Your system needs cooling.";
+      recommendation = "Choose cooling, sweet foods and avoid excessive spicy or sour foods. Eat your largest meal at midday when digestion is strongest.";
+    } else if (doshaProfile.primary === 'kapha') {
+      description = "Your responses suggest Kapha qualities - steady, strong constitution but may tend toward heaviness. Your system benefits from stimulation.";
+      recommendation = "Favor light, warm, spiced foods. Include more bitter and pungent tastes. Exercise regularly to maintain vitality.";
     }
     
-    const energyInsight = await storage.createInsight({
+    const constitutionInsight = await storage.createInsight({
       userId,
-      title: "Energy Balance",
+      title,
       description,
-      insightType: "energy",
+      insightType: "constitution",
       recommendation
     });
-    insights.push(energyInsight);
+    insights.push(constitutionInsight);
+  }
+
+  // Personalized dietary insight based on restrictions and reactions
+  const dietaryRestrictions = responses.dietaryRestrictions || [];
+  if (dietaryRestrictions.length > 0 && !dietaryRestrictions.includes("no_restrictions")) {
+    let description = "I've noted your dietary preferences and restrictions. Ayurveda teaches that the best diet is one that's both suitable for your constitution and honors your body's current needs.";
+    let recommendation = "We'll focus on foods that support your digestion within your dietary guidelines.";
+    
+    if (dietaryRestrictions.includes("vegetarian") || dietaryRestrictions.includes("vegan")) {
+      recommendation = "Plant-based eating aligns beautifully with Ayurvedic principles. Focus on combining foods for complete proteins and include warming spices to aid digestion.";
+    }
+    
+    if (dietaryRestrictions.includes("gluten_free") || dietaryRestrictions.includes("dairy_free")) {
+      recommendation = "Your sensitivities suggest your system may benefit from easier-to-digest alternatives. Try ancient grains like quinoa and millet, and plant-based milks with warming spices.";
+    }
+    
+    const dietaryInsight = await storage.createInsight({
+      userId,
+      title: "Personalized Dietary Guidance",
+      description,
+      insightType: "dietary",
+      recommendation
+    });
+    insights.push(dietaryInsight);
   }
 
   return insights;
 }
 
-// Generate recommended daily habit
-async function generateRecommendedHabit(userId: string, responses: any) {
-  let habitType = "morning_hydration";
-  let title = "Mindful Morning Hydration";
-  let description = "Start each day with a warm glass of water";
-
-  // Customize habit based on responses (now working with arrays)
-  const digestionIssues = responses.digestionHealth || [];
-  const sleepIssues = responses.sleepQuality || [];
-  const energyIssues = responses.energyLevel || [];
+// Helper function to determine dosha profile
+function determineDoshaProfile(responses: any) {
+  let vataScore = 0;
+  let pittaScore = 0;
+  let kaphaScore = 0;
   
-  if (digestionIssues.includes("bloating") || digestionIssues.includes("discomfort")) {
-    habitType = "mindful_eating";
-    title = "Mindful Eating Practice";
-    description = "Take 5 deep breaths before each meal and chew slowly";
+  const bodyConstitution = responses.bodyConstitution || [];
+  const digestiveFire = responses.digestiveFire || [];
+  const sleepQuality = responses.sleepQuality || [];
+  const energyLevel = responses.energyLevel || [];
+  const eliminationPatterns = responses.eliminationPatterns || [];
+  
+  // Vata indicators
+  if (bodyConstitution.includes("cold_sensitive")) vataScore += 2;
+  if (bodyConstitution.includes("slender_build")) vataScore += 2;
+  if (bodyConstitution.includes("high_energy")) vataScore += 1;
+  if (digestiveFire.includes("variable_appetite")) vataScore += 2;
+  if (sleepQuality.includes("trouble_falling_asleep")) vataScore += 1;
+  if (eliminationPatterns.includes("constipated")) vataScore += 2;
+  if (energyLevel.includes("afternoon_crashes")) vataScore += 1;
+  
+  // Pitta indicators
+  if (bodyConstitution.includes("heat_sensitive")) pittaScore += 2;
+  if (bodyConstitution.includes("athletic_build")) pittaScore += 2;
+  if (digestiveFire.includes("strong_appetite")) pittaScore += 2;
+  if (digestiveFire.includes("intense_hunger")) pittaScore += 2;
+  if (eliminationPatterns.includes("regular_daily")) pittaScore += 1;
+  if (eliminationPatterns.includes("loose_stools")) pittaScore += 1;
+  
+  // Kapha indicators
+  if (bodyConstitution.includes("solid_build")) kaphaScore += 2;
+  if (bodyConstitution.includes("calm_nature")) kaphaScore += 2;
+  if (digestiveFire.includes("weak_appetite")) kaphaScore += 1;
+  if (digestiveFire.includes("can_skip_meals")) kaphaScore += 2;
+  if (sleepQuality.includes("feel_rested")) kaphaScore += 1;
+  if (eliminationPatterns.includes("irregular_timing")) kaphaScore += 1;
+  
+  // Determine primary dosha
+  let primary = 'vata';
+  if (pittaScore > vataScore && pittaScore > kaphaScore) {
+    primary = 'pitta';
+  } else if (kaphaScore > vataScore && kaphaScore > pittaScore) {
+    primary = 'kapha';
+  }
+  
+  return {
+    primary,
+    scores: { vata: vataScore, pitta: pittaScore, kapha: kaphaScore }
+  };
+}
+
+// Generate Ayurvedic daily habit recommendation
+async function generateRecommendedHabit(userId: string, responses: any) {
+  const doshaProfile = determineDoshaProfile(responses);
+  const digestiveFire = responses.digestiveFire || [];
+  const eliminationPatterns = responses.eliminationPatterns || [];
+  const bodyConstitution = responses.bodyConstitution || [];
+  const sleepIssues = responses.sleepQuality || [];
+  
+  let habitType = "morning_hydration";
+  let title = "Ayurvedic Morning Ritual";
+  let description = "Start each day with warm water and lemon to kindle your digestive fire";
+
+  // Prioritize based on most pressing need
+  if (eliminationPatterns.includes("constipated") || eliminationPatterns.includes("irregular_timing")) {
+    habitType = "digestive_support";
+    title = "Daily Digestive Support";
+    if (doshaProfile.primary === 'vata') {
+      description = "Drink warm water with a pinch of rock salt and lemon first thing in the morning, followed by gentle abdominal massage";
+    } else if (doshaProfile.primary === 'pitta') {
+      description = "Start with room temperature water and fresh lime, followed by 5 minutes of gentle breathing";
+    } else {
+      description = "Begin with warm ginger water and light movement to stimulate digestion";
+    }
+  } else if (digestiveFire.includes("weak_appetite") || digestiveFire.includes("variable_appetite")) {
+    habitType = "agni_kindling";
+    title = "Kindle Your Digestive Fire";
+    description = "Eat a small piece of fresh ginger with rock salt 15 minutes before your main meal";
   } else if (sleepIssues.includes("trouble_falling_asleep") || sleepIssues.includes("frequent_waking")) {
     habitType = "evening_routine";
-    title = "Gentle Evening Wind-down";
-    description = "Create a 30-minute tech-free routine before bed";
-  } else if (energyIssues.includes("morning_fatigue") || energyIssues.includes("afternoon_crashes")) {
-    habitType = "movement_break";
-    title = "Gentle Movement Breaks";
-    description = "Take a 5-minute walk or stretch every 2 hours";
+    title = "Ayurvedic Evening Ritual";
+    if (doshaProfile.primary === 'vata') {
+      description = "Self-massage your feet with warm sesame oil before bed to calm the nervous system";
+    } else if (doshaProfile.primary === 'pitta') {
+      description = "Apply cooling coconut oil to your temples and practice gentle breathing for 10 minutes";
+    } else {
+      description = "Drink warm turmeric milk and practice gratitude journaling before sleep";
+    }
+  } else if (bodyConstitution.includes("cold_sensitive") || doshaProfile.primary === 'vata') {
+    habitType = "warming_practice";
+    title = "Daily Warming Practice";
+    description = "Start each day with 5 minutes of gentle movement and warm spiced tea (ginger, cinnamon, cardamom)";
+  } else if (bodyConstitution.includes("heat_sensitive") || doshaProfile.primary === 'pitta') {
+    habitType = "cooling_practice";
+    title = "Daily Cooling Practice";
+    description = "Practice 5 minutes of deep breathing and sip room temperature water with mint throughout the day";
+  } else if (doshaProfile.primary === 'kapha') {
+    habitType = "energizing_practice";
+    title = "Daily Energizing Practice";
+    description = "Begin each day with 10 minutes of invigorating movement and warm water with honey and lemon";
   }
 
   const habit = await storage.createUserHabit({

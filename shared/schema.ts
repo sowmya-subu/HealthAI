@@ -18,6 +18,11 @@ export const intakeResponses = pgTable("intake_responses", {
   energyLevel: text("energy_level").array().notNull(), // ["morning_fatigue", "afternoon_crashes", "evening_dips"]
   digestionHealth: text("digestion_health").array().notNull(), // ["bloating", "irregularity", "discomfort", "gas"]
   eatingHabits: text("eating_habits").array().notNull(), // ["cook_at_home", "eat_out", "skip_meals", "late_night_eating"]
+  bodyConstitution: text("body_constitution").array().notNull(), // ["cold_sensitive", "heat_sensitive", "slender_build", "athletic_build", "solid_build", "high_energy", "calm_nature"]
+  digestiveFire: text("digestive_fire").array().notNull(), // ["strong_appetite", "variable_appetite", "weak_appetite", "intense_hunger", "can_skip_meals", "crave_warm_foods", "crave_cold_foods"]
+  eliminationPatterns: text("elimination_patterns").array().notNull(), // ["regular_daily", "irregular_timing", "constipated", "loose_stools", "comfortable", "gas_bloating"]
+  foodReactions: text("food_reactions").array().notNull(), // ["dairy_sensitivity", "spice_sensitivity", "prefer_warm_foods", "raw_food_difficulty", "sweet_cravings", "caffeine_sensitivity", "good_food_tolerance"]
+  dietaryRestrictions: text("dietary_restrictions").array().notNull(), // ["no_restrictions", "vegetarian", "vegan", "gluten_free", "dairy_free", "low_fodmap", "keto_low_carb", "intermittent_fasting", "nut_allergies"]
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
