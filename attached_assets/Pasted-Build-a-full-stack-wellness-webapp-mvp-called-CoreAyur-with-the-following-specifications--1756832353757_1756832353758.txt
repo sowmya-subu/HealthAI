@@ -1,0 +1,96 @@
+Build a full-stack wellness webapp mvp called “CoreAyur" with the following specifications:  
+
+---
+
+## 1. Frontend (React + TailwindCSS)
+- **Vibe:** modern, grounded, cool, professional, age 18-45 friendly, minimalistic, approachable.  
+- **Style guide:**  
+  - Colors: soft greens, neutrals, subtle accent (#A7C957, #F3F4F6, #4C5C68)  
+  - Typography: clean sans-serif (e.g., Inter or Poppins)  
+  - Rounded corners, subtle shadows, generous whitespace  
+- **Pages / Screens:**  
+  1. **Landing Page**:  
+     - Short tagline: “Simple, Personalized Gut Health & Habits”  
+     - CTA button: “Start Your Wellness Journey” → leads to intake  
+  2. **Conversational Intake Form**:  
+     - Multi-step “chat-style” form asking:  
+       - Overall health & lifestyle (sleep, activity, stress, water intake, cooking preferences)  
+       - Symptoms (bloating, fatigue, irregularity, mood) 
+       -approachable questions needed to guide Ayurveda based gut health solutions
+       - Diet & gut health preferences  
+     - Very simple, non-clinical language (e.g., “How’s your tummy feeling lately?”)  
+     - Save responses via backend API  with the email info
+  3. **Insights / Suggestions Page**:  
+     - After submission, show:  
+       - 1–2 immediate AI-generated insights
+Gently get verified email address for detailed plan - suggesting benefits to habit formation
+       - Suggested daily habit to implement (nutrition, hydration, movement, sleep, mindfulness)  
+       - Option to log habit completion  
+  4. **Daily Tracking Dashboard**:  
+     - Simple inputs:  
+       - Food (text + plate / food photo with AI input of meal)  
+       - Water intake (slider or tap input)  
+       - Mood (emoji scale)  
+       - Sleep hours  
+       - Overall gut health (emoji or simple scale)  
+     - Display trend charts (basic line/bar charts)  
+     - Subtle encouragement messages when users log consistently  
+- **Behavioral nudges:** gentle, positive, habit-forming reminders; motivational microcopy  
+
+---
+
+## 2. Backend (Python FastAPI)
+- **API endpoints:**  
+  - `/api/intake` → receive intake form responses, store in SQLite for MVP  
+  - `/api/plan` → generate daily habit & 1–2 AI insights (rule-based mapping for MVP)  
+  - `/api/log` → store daily tracking entries (food, water, mood, sleep, gut health)  
+  - `/api/insights` → optional endpoint for plate image AI interpretation (placeholder for future AI model)  
+- **Modular design:**  
+  - Logic separated into modules so backend can later be reused with mobile app or Next.js frontend  
+  - Rule-based plan engine for MVP; ready to plug in ML/AI models later  
+- **Database:** SQLite (simple for MVP, easy to migrate to Postgres later)  
+
+---
+
+## 3. AI / Image Analysis (MVP placeholder)
+- Include a stub endpoint that can later integrate:  
+  - Food plate photo analysis to estimate composition (vegetables, protein, grains)  
+  - Generate gentle AI suggestions (e.g., “Add a handful of greens tomorrow”)  
+
+---
+
+## 4. Freemium / User Flow
+- **Free tier:** intake → daily habit → basic insights → daily tracking  
+- **Premium placeholder:** more insights, streak tracking, plate photo AI analysis  
+
+---
+
+## 5. UX / Behavioral Design
+- **Conversational style:** questions phrased like a coach, not a doctor  
+- **Minimal friction:** 1–2 clicks to log a habit or input data  
+- **Encourage daily usage:** micro-messages, streak display, small visual rewards  
+- **Accessibility:** keyboard-friendly, semantic HTML, mobile-first  
+
+---
+
+## 6. Dev / Replit Setup
+- Single Replit project with separate folders:  
+  - `/frontend` → React + Tailwind + pages/components  
+  - `/backend` → FastAPI + SQLite + modules for rules engine and tracking  
+- **Preview Mode:** entire app runs end-to-end in Replit  
+- **Exportable:** backend and frontend can be split later for deployment on Vercel (frontend) + Render/Railway (backend)  
+- **README:** include instructions for running, seeding sample data, and testing AI insights  
+
+---
+
+**Deliverable:**  
+A working MVP webapp where a user can:  
+1. Go through a **friendly conversational intake form**  
+2. Receive **1–2 personalized AI-based insights** and a **daily habit**  
+3. **Track food, water, sleep, mood, gut health** easily  
+4. Have a **streamlined, grounded, modern interface** aimed at age 18–45  
+5. Backend is modular and reusable for future AI/ML integration and alternative frontends  
+
+---
+
+Make sure code is **well-commented**, modular, and ready to test immediately in Replit’s preview.  
