@@ -14,10 +14,10 @@ export const intakeResponses = pgTable("intake_responses", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").references(() => users.id),
   email: text("email").notNull(),
-  sleepQuality: text("sleep_quality").notNull(), // great, okay, poor
-  energyLevel: text("energy_level").notNull(), // steady, variable, low
-  digestionHealth: text("digestion_health").notNull(), // good, bloated, uncomfortable
-  eatingHabits: text("eating_habits").notNull(), // mindful, mixed, quick
+  sleepQuality: text("sleep_quality").array().notNull(), // ["trouble_falling_asleep", "frequent_waking", "not_enough_hours"]
+  energyLevel: text("energy_level").array().notNull(), // ["morning_fatigue", "afternoon_crashes", "evening_dips"]
+  digestionHealth: text("digestion_health").array().notNull(), // ["bloating", "irregularity", "discomfort", "gas"]
+  eatingHabits: text("eating_habits").array().notNull(), // ["cook_at_home", "eat_out", "skip_meals", "late_night_eating"]
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

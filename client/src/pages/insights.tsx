@@ -31,7 +31,7 @@ export default function Insights() {
     );
   }
 
-  const recommendedHabit = habits?.[0];
+  const recommendedHabit = Array.isArray(habits) ? habits[0] : null;
 
   return (
     <div className="min-h-screen bg-background py-8">
@@ -49,7 +49,7 @@ export default function Insights() {
 
         {/* AI Insights Cards */}
         <div className="grid md:grid-cols-2 gap-6 mb-8">
-          {insights?.map((insight: any, index: number) => (
+          {Array.isArray(insights) && insights.map((insight: any, index: number) => (
             <Card key={insight.id} className="shadow-md">
               <CardContent className="p-6">
                 <div className="flex items-center mb-4">

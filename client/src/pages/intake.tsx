@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -11,38 +11,51 @@ import ChatBubble from "@/components/chat-bubble";
 const questions = [
   {
     id: "sleepQuality",
-    message: "Hi there! I'm here to help you on your wellness journey. Let's start with some friendly questions about your lifestyle. How are you sleeping these days?",
+    message: "Hi there! I'm here to help you on your wellness journey. Let's start with some friendly questions about your lifestyle. How are you sleeping these days? Select all that apply:",
+    multiChoice: true,
     options: [
-      { text: "I sleep like a baby! 7-9 hours usually 😴", value: "great" },
-      { text: "Pretty good, though I could use more consistency 🌙", value: "okay" },
-      { text: "Struggling with sleep quality and duration 😵‍💫", value: "poor" }
+      { text: "I sleep 7-9 hours consistently 😴", value: "good_duration" },
+      { text: "I have trouble falling asleep 🛌", value: "trouble_falling_asleep" },
+      { text: "I wake up frequently during the night 🌙", value: "frequent_waking" },
+      { text: "I don't get enough sleep hours ⏰", value: "not_enough_hours" },
+      { text: "I feel rested when I wake up ☀️", value: "feel_rested" }
     ]
   },
   {
     id: "energyLevel",
-    message: "Thanks for sharing! How's your energy level throughout the day? Do you feel like you have steady energy or do you experience crashes?",
+    message: "Thanks for sharing! How's your energy throughout the day? Select any that you experience:",
+    multiChoice: true,
     options: [
-      { text: "Pretty steady energy most days ⚡", value: "steady" },
-      { text: "I have ups and downs, especially after meals 📈", value: "variable" },
-      { text: "Often feeling tired and low energy 😴", value: "low" }
+      { text: "Pretty steady energy most days ⚡", value: "steady_energy" },
+      { text: "Morning fatigue and grogginess 🌅", value: "morning_fatigue" },
+      { text: "Afternoon energy crashes 📉", value: "afternoon_crashes" },
+      { text: "Evening energy dips 🌆", value: "evening_dips" },
+      { text: "Energy spikes after meals 🍽️", value: "post_meal_energy" }
     ]
   },
   {
     id: "digestionHealth",
-    message: "I hear you! Now let's talk about your tummy. How has your digestion been feeling lately?",
+    message: "I hear you! Now let's talk about your tummy. What digestive experiences do you have? Select any that apply:",
+    multiChoice: true,
     options: [
-      { text: "Generally good, no major issues 😊", value: "good" },
-      { text: "Some bloating and irregularity 😕", value: "bloated" },
-      { text: "Frequent digestive discomfort 😣", value: "uncomfortable" }
+      { text: "Generally good digestion 😊", value: "good_digestion" },
+      { text: "Bloating after meals 😮‍💨", value: "bloating" },
+      { text: "Irregular bowel movements 😕", value: "irregularity" },
+      { text: "Stomach discomfort or pain 😣", value: "discomfort" },
+      { text: "Gas or flatulence issues 💨", value: "gas" }
     ]
   },
   {
     id: "eatingHabits",
-    message: "Almost done! Last question - how do you usually approach your meals and eating habits?",
+    message: "Almost done! How do you approach your meals and eating habits? Select all that describe you:",
+    multiChoice: true,
     options: [
-      { text: "I try to eat mindfully and cook at home 🍳", value: "mindful" },
-      { text: "Mix of home cooking and convenience foods 🥗", value: "mixed" },
-      { text: "Mostly quick meals and eating on-the-go 🏃‍♀️", value: "quick" }
+      { text: "I cook at home regularly 🍳", value: "cook_at_home" },
+      { text: "I eat out frequently 🍽️", value: "eat_out" },
+      { text: "I sometimes skip meals ⏭️", value: "skip_meals" },
+      { text: "I eat late at night 🌙", value: "late_night_eating" },
+      { text: "I eat mindfully and slowly 🧘‍♀️", value: "mindful_eating" },
+      { text: "I eat quickly or on-the-go 🏃‍♀️", value: "quick_eating" }
     ]
   },
   {
@@ -54,7 +67,8 @@ const questions = [
 
 export default function Intake() {
   const [currentStep, setCurrentStep] = useState(0);
-  const [responses, setResponses] = useState<Record<string, string>>({});
+  const [responses, setResponses] = useState<Record<string, string | string[]>>({});
+  const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
   const [chatHistory, setChatHistory] = useState<Array<{type: 'coach' | 'user', message: string}>>([]);
   const [, setLocation] = useLocation();
   const { toast } = useToast();
@@ -92,6 +106,51 @@ export default function Intake() {
     const newResponses = { ...responses, [currentQuestion.id]: value };
     setResponses(newResponses);
 
+    // Reset selected options for next question
+    setSelectedOptions([]);
+
+    // Move to next question or submit
+    setTimeout(() => {
+      if (currentStep < questions.length - 1) {
+        setCurrentStep(currentStep + 1);
+        setChatHistory(prev => [...prev, { type: 'coach', message: questions[currentStep + 1].message }]);
+      } else {
+        // Submit intake
+        submitIntakeMutation.mutate(newResponses);
+      }
+    }, 1000);
+  };
+
+  const toggleOption = (value: string) => {
+    setSelectedOptions(prev => 
+      prev.includes(value) 
+        ? prev.filter(opt => opt !== value)
+        : [...prev, value]
+    );
+  };
+
+  const handleMultiChoiceContinue = () => {
+    if (selectedOptions.length === 0) return;
+    
+    // Create display text for selected options
+    const selectedTexts = currentQuestion.options
+      ?.filter(opt => selectedOptions.includes(opt.value))
+      .map(opt => opt.text) || [];
+    
+    const displayText = selectedTexts.length > 1 
+      ? `I selected: ${selectedTexts.join(', ')}`
+      : selectedTexts[0] || '';
+
+    // Store multi-choice response as array
+    const newResponses = { ...responses, [currentQuestion.id]: selectedOptions };
+    
+    // Add user response to chat history
+    setChatHistory(prev => [...prev, { type: 'user', message: displayText }]);
+    setResponses(newResponses);
+
+    // Reset selected options
+    setSelectedOptions([]);
+
     // Move to next question or submit
     setTimeout(() => {
       if (currentStep < questions.length - 1) {
@@ -109,9 +168,16 @@ export default function Intake() {
   };
 
   // Initialize first question
-  if (chatHistory.length === 0 && currentQuestion) {
-    setChatHistory([{ type: 'coach', message: currentQuestion.message }]);
-  }
+  useEffect(() => {
+    if (chatHistory.length === 0 && currentQuestion) {
+      setChatHistory([{ type: 'coach', message: currentQuestion.message }]);
+    }
+  }, [currentQuestion, chatHistory.length]);
+
+  // Reset selected options when question changes
+  useEffect(() => {
+    setSelectedOptions([]);
+  }, [currentStep]);
 
   return (
     <div className="min-h-screen bg-background py-8">
@@ -141,18 +207,58 @@ export default function Intake() {
             {/* Response Options */}
             {currentQuestion && !currentQuestion.isEmailInput && (
               <div className="space-y-3" data-testid="response-options">
-                {currentQuestion.options?.map((option, index) => (
-                  <Button
-                    key={index}
-                    variant="outline"
-                    className="w-full p-4 h-auto text-left justify-start hover:bg-muted transition-colors"
-                    onClick={() => handleResponse(option.value, option.text)}
-                    disabled={submitIntakeMutation.isPending}
-                    data-testid={`response-option-${index}`}
-                  >
-                    {option.text}
-                  </Button>
-                ))}
+                {currentQuestion.multiChoice ? (
+                  /* Multi-choice options with checkboxes */
+                  <>
+                    {currentQuestion.options?.map((option, index) => (
+                      <div
+                        key={index}
+                        className={`p-4 border rounded-lg cursor-pointer transition-colors ${
+                          selectedOptions.includes(option.value) 
+                            ? 'border-primary bg-primary/5' 
+                            : 'border-border hover:bg-muted'
+                        }`}
+                        onClick={() => toggleOption(option.value)}
+                        data-testid={`checkbox-option-${index}`}
+                      >
+                        <div className="flex items-center space-x-3">
+                          <div className={`w-5 h-5 border-2 rounded flex items-center justify-center ${
+                            selectedOptions.includes(option.value) 
+                              ? 'border-primary bg-primary' 
+                              : 'border-border'
+                          }`}>
+                            {selectedOptions.includes(option.value) && (
+                              <span className="text-primary-foreground text-xs">✓</span>
+                            )}
+                          </div>
+                          <span className="text-foreground">{option.text}</span>
+                        </div>
+                      </div>
+                    ))}
+                    <Button
+                      className="w-full mt-4"
+                      onClick={handleMultiChoiceContinue}
+                      disabled={selectedOptions.length === 0 || submitIntakeMutation.isPending}
+                      data-testid="button-continue-multi"
+                    >
+                      Continue ({selectedOptions.length} selected)
+                    </Button>
+                  </>
+                ) : (
+                  /* Single-choice options */
+                  currentQuestion.options?.map((option, index) => (
+                    <Button
+                      key={index}
+                      variant="outline"
+                      className="w-full p-4 h-auto text-left justify-start hover:bg-muted transition-colors"
+                      onClick={() => handleResponse(option.value, option.text)}
+                      disabled={submitIntakeMutation.isPending}
+                      data-testid={`response-option-${index}`}
+                    >
+                      {option.text}
+                    </Button>
+                  ))
+                )}
               </div>
             )}
 

@@ -161,38 +161,68 @@ export async function registerRoutes(app: Express): Promise<Server> {
 async function generateInsights(userId: string, responses: any) {
   const insights = [];
 
-  // Sleep insight
-  if (responses.sleepQuality === "poor") {
+  // Sleep insight - check if any sleep issues are selected
+  const sleepIssues = responses.sleepQuality || [];
+  if (sleepIssues.includes("trouble_falling_asleep") || sleepIssues.includes("frequent_waking") || sleepIssues.includes("not_enough_hours")) {
+    let description = "Your sleep challenges might be affecting your digestive rhythm. Your gut has its own clock, and irregular sleep can throw it off balance.";
+    let recommendation = "Try winding down 30 minutes earlier with some herbal tea.";
+    
+    if (sleepIssues.includes("trouble_falling_asleep")) {
+      recommendation = "Create a calming bedtime routine with herbal tea or gentle stretching.";
+    } else if (sleepIssues.includes("frequent_waking")) {
+      recommendation = "Consider avoiding screens 1 hour before bed and keeping your room cool.";
+    }
+    
     const sleepInsight = await storage.createInsight({
       userId,
       title: "Sleep Pattern Insight",
-      description: "Your sleep challenges might be affecting your digestive rhythm. Your gut has its own clock, and irregular sleep can throw it off balance.",
+      description,
       insightType: "sleep",
-      recommendation: "Try winding down 30 minutes earlier with some herbal tea."
+      recommendation
     });
     insights.push(sleepInsight);
   }
 
-  // Digestion insight
-  if (responses.digestionHealth === "bloated" || responses.digestionHealth === "uncomfortable") {
+  // Digestion insight - check for digestive issues
+  const digestionIssues = responses.digestionHealth || [];
+  if (digestionIssues.includes("bloating") || digestionIssues.includes("discomfort") || digestionIssues.includes("irregularity")) {
+    let description = "I noticed you mentioned some digestive discomfort. This often connects to eating patterns and stress levels. Small changes can make a big difference.";
+    let recommendation = "Try eating your largest meal when you're most relaxed.";
+    
+    if (digestionIssues.includes("bloating")) {
+      recommendation = "Try eating smaller portions and chewing more slowly. Avoid drinking large amounts with meals.";
+    } else if (digestionIssues.includes("irregularity")) {
+      recommendation = "Increase fiber intake gradually and ensure you're drinking enough water throughout the day.";
+    }
+    
     const digestionInsight = await storage.createInsight({
       userId,
       title: "Digestion Connection",
-      description: "I noticed you mentioned some digestive discomfort. This often connects to eating patterns and stress levels. Small changes can make a big difference.",
+      description,
       insightType: "digestion",
-      recommendation: "Try eating your largest meal when you're most relaxed."
+      recommendation
     });
     insights.push(digestionInsight);
   }
 
-  // Energy insight
-  if (responses.energyLevel === "low" || responses.energyLevel === "variable") {
+  // Energy insight - check for energy issues
+  const energyIssues = responses.energyLevel || [];
+  if (energyIssues.includes("morning_fatigue") || energyIssues.includes("afternoon_crashes") || energyIssues.includes("evening_dips")) {
+    let description = "Your energy patterns suggest your body might benefit from more consistent meal timing and gentle movement throughout the day.";
+    let recommendation = "Consider eating smaller, more frequent meals and taking short walks after eating.";
+    
+    if (energyIssues.includes("afternoon_crashes")) {
+      recommendation = "Try having a protein-rich lunch and avoid heavy carbs in the afternoon.";
+    } else if (energyIssues.includes("morning_fatigue")) {
+      recommendation = "Consider having a light dinner earlier in the evening and staying hydrated.";
+    }
+    
     const energyInsight = await storage.createInsight({
       userId,
       title: "Energy Balance",
-      description: "Your energy patterns suggest your body might benefit from more consistent meal timing and gentle movement throughout the day.",
+      description,
       insightType: "energy",
-      recommendation: "Consider eating smaller, more frequent meals and taking short walks after eating."
+      recommendation
     });
     insights.push(energyInsight);
   }
@@ -206,16 +236,20 @@ async function generateRecommendedHabit(userId: string, responses: any) {
   let title = "Mindful Morning Hydration";
   let description = "Start each day with a warm glass of water";
 
-  // Customize habit based on responses
-  if (responses.digestionHealth === "bloated") {
+  // Customize habit based on responses (now working with arrays)
+  const digestionIssues = responses.digestionHealth || [];
+  const sleepIssues = responses.sleepQuality || [];
+  const energyIssues = responses.energyLevel || [];
+  
+  if (digestionIssues.includes("bloating") || digestionIssues.includes("discomfort")) {
     habitType = "mindful_eating";
     title = "Mindful Eating Practice";
     description = "Take 5 deep breaths before each meal and chew slowly";
-  } else if (responses.sleepQuality === "poor") {
+  } else if (sleepIssues.includes("trouble_falling_asleep") || sleepIssues.includes("frequent_waking")) {
     habitType = "evening_routine";
     title = "Gentle Evening Wind-down";
     description = "Create a 30-minute tech-free routine before bed";
-  } else if (responses.energyLevel === "low") {
+  } else if (energyIssues.includes("morning_fatigue") || energyIssues.includes("afternoon_crashes")) {
     habitType = "movement_break";
     title = "Gentle Movement Breaks";
     description = "Take a 5-minute walk or stretch every 2 hours";

@@ -67,7 +67,8 @@ export class MemStorage implements IStorage {
     const user: User = { 
       ...insertUser, 
       id, 
-      createdAt: new Date()
+      createdAt: new Date(),
+      name: insertUser.name || null
     };
     this.users.set(id, user);
     return user;
@@ -79,7 +80,8 @@ export class MemStorage implements IStorage {
     const response: IntakeResponse = {
       ...insertResponse,
       id,
-      createdAt: new Date()
+      createdAt: new Date(),
+      userId: insertResponse.userId || null
     };
     this.intakeResponses.set(id, response);
     return response;
@@ -95,7 +97,14 @@ export class MemStorage implements IStorage {
     const log: DailyLog = {
       ...insertLog,
       id,
-      createdAt: new Date()
+      createdAt: new Date(),
+      userId: insertLog.userId || null,
+      waterIntake: insertLog.waterIntake || null,
+      mood: insertLog.mood || null,
+      sleepHours: insertLog.sleepHours || null,
+      gutHealth: insertLog.gutHealth || null,
+      mealsLogged: insertLog.mealsLogged || null,
+      habitCompleted: insertLog.habitCompleted || null
     };
     this.dailyLogs.set(id, log);
     return log;
@@ -125,7 +134,9 @@ export class MemStorage implements IStorage {
     const habit: UserHabit = {
       ...insertHabit,
       id,
-      createdAt: new Date()
+      createdAt: new Date(),
+      userId: insertHabit.userId || null,
+      isActive: insertHabit.isActive ?? true
     };
     this.userHabits.set(id, habit);
     return habit;
@@ -151,7 +162,9 @@ export class MemStorage implements IStorage {
     const insight: Insight = {
       ...insertInsight,
       id,
-      createdAt: new Date()
+      createdAt: new Date(),
+      userId: insertInsight.userId || null,
+      recommendation: insertInsight.recommendation || null
     };
     this.insights.set(id, insight);
     return insight;

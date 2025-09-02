@@ -97,8 +97,8 @@ export default function Dashboard() {
     }
   };
 
-  const streakDays = calculateStreak(dailyLogs || []);
-  const currentHabit = habits?.[0];
+  const streakDays = calculateStreak(Array.isArray(dailyLogs) ? dailyLogs : []);
+  const currentHabit = Array.isArray(habits) ? habits[0] : null;
 
   return (
     <div className="min-h-screen bg-background py-8">
@@ -344,7 +344,7 @@ export default function Dashboard() {
             <Card className="shadow-md">
               <CardContent className="p-6">
                 <h3 className="text-lg font-semibold mb-4">Your Progress</h3>
-                <ProgressChart logs={dailyLogs || []} />
+                <ProgressChart logs={Array.isArray(dailyLogs) ? dailyLogs : []} />
               </CardContent>
             </Card>
 
@@ -369,7 +369,7 @@ export default function Dashboard() {
               <CardContent className="p-6">
                 <h3 className="text-lg font-semibold mb-4">This Week's Insights</h3>
                 <div className="space-y-3">
-                  {generateWeeklyInsights(dailyLogs || []).map((insight, index) => (
+                  {generateWeeklyInsights(Array.isArray(dailyLogs) ? dailyLogs : []).map((insight, index) => (
                     <div key={index} className={`p-3 rounded-lg ${insight.color}`}>
                       <p className="text-sm" data-testid={`text-weekly-insight-${index}`}>
                         {insight.message}
