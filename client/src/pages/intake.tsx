@@ -47,7 +47,7 @@ const questions = [
   },
   {
     id: "eatingHabits",
-    message: "Almost done! How do you approach your meals and eating habits? Select all that describe you:",
+    message: "How do you approach your meals and eating habits? Select all that describe you:",
     multiChoice: true,
     options: [
       { text: "I cook at home regularly 🍳", value: "cook_at_home" },
@@ -59,8 +59,63 @@ const questions = [
     ]
   },
   {
+    id: "bodyConstitution",
+    message: "Great! Now let's understand your natural constitution better. How would you describe your body and preferences? Select what resonates with you:",
+    multiChoice: true,
+    options: [
+      { text: "I tend to feel cold easily and prefer warmth 🔥", value: "cold_sensitive" },
+      { text: "I tend to run hot and prefer cooler environments ❄️", value: "heat_sensitive" },
+      { text: "I have a naturally slender build 🌿", value: "slender_build" },
+      { text: "I have a medium, athletic build 💪", value: "athletic_build" },
+      { text: "I have a heavier, solid build 🌳", value: "solid_build" },
+      { text: "I'm very active and energetic ⚡", value: "high_energy" },
+      { text: "I prefer calm, steady activities 🧘", value: "calm_nature" }
+    ]
+  },
+  {
+    id: "digestiveFire",
+    message: "Let's talk about your appetite and hunger patterns. How does your digestive fire feel? Select what applies:",
+    multiChoice: true,
+    options: [
+      { text: "I have a strong, regular appetite 🔥", value: "strong_appetite" },
+      { text: "My appetite varies from day to day 📈", value: "variable_appetite" },
+      { text: "I often don't feel very hungry 😐", value: "weak_appetite" },
+      { text: "I get very hangry when I miss meals 😤", value: "intense_hunger" },
+      { text: "I can easily skip meals without discomfort ✨", value: "can_skip_meals" },
+      { text: "I crave warm, cooked foods 🍲", value: "crave_warm_foods" },
+      { text: "I prefer cold, raw foods 🥗", value: "crave_cold_foods" }
+    ]
+  },
+  {
+    id: "eliminationPatterns",
+    message: "This is important for gut health - let's talk about your elimination patterns. How regular and comfortable are your bowel movements? Select what applies:",
+    multiChoice: true,
+    options: [
+      { text: "Very regular, once or twice daily ✅", value: "regular_daily" },
+      { text: "Somewhat irregular, every 2-3 days 📅", value: "irregular_timing" },
+      { text: "Often constipated or difficult 😕", value: "constipated" },
+      { text: "Sometimes loose or urgent 💨", value: "loose_stools" },
+      { text: "Generally comfortable and easy 😊", value: "comfortable" },
+      { text: "Often accompanied by gas or bloating 💨", value: "gas_bloating" }
+    ]
+  },
+  {
+    id: "foodReactions",
+    message: "Finally, let's understand how different foods affect you. What do you notice about your food preferences and reactions? Select all that apply:",
+    multiChoice: true,
+    options: [
+      { text: "Dairy products make me feel heavy or congested 🥛", value: "dairy_sensitivity" },
+      { text: "Spicy foods upset my stomach 🌶️", value: "spice_sensitivity" },
+      { text: "I feel best with warm, cooked meals 🍲", value: "prefer_warm_foods" },
+      { text: "Raw foods sometimes feel hard to digest 🥗", value: "raw_food_difficulty" },
+      { text: "I crave sweet foods frequently 🍯", value: "sweet_cravings" },
+      { text: "Caffeine makes me jittery or anxious ☕", value: "caffeine_sensitivity" },
+      { text: "I feel great after eating most foods 😊", value: "good_food_tolerance" }
+    ]
+  },
+  {
     id: "email",
-    message: "Perfect! To create your personalized wellness plan, I'll need your email address. This helps us send you gentle reminders and track your progress.",
+    message: "Perfect! Now I have everything I need to create your personalized Ayurvedic wellness plan. I'll need your email address to send you gentle reminders and track your progress.",
     isEmailInput: true
   }
 ];
