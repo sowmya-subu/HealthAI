@@ -1,0 +1,487 @@
+import { useState, useEffect } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
+import { Link } from "wouter";
+import { 
+  Calendar, 
+  Droplets, 
+  Moon, 
+  Heart, 
+  TrendingUp,
+  Plus,
+  CheckCircle,
+  Target,
+  Users,
+  Sparkles
+} from "lucide-react";
+import { apiRequest } from "@/lib/queryClient";
+import { isUnauthorizedError } from "@/lib/authUtils";
+
+interface DailyLog {
+  id: string;
+  date: string;
+  waterIntake: number;
+  mood: string;
+  sleepHours: string;
+  gutHealth: string;
+  habitCompleted: boolean;
+  xpEarned: number;
+}
+
+export default function Home() {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const { user: authUser, isLoading: authLoading, isAuthenticated } = useAuth();
+  const [dailyData, setDailyData] = useState({
+    waterIntake: 0,
+    mood: "",
+    sleepHours: "",
+    gutHealth: "",
+  });
+
+  const today = new Date().toISOString().split('T')[0];
+
+  // Redirect to login if not authenticated
+  useEffect(() => {
+    if (!authLoading && !isAuthenticated) {
+      toast({
+        title: "Unauthorized",
+        description: "You are logged out. Logging in again...",
+        variant: "destructive",
+      });
+      setTimeout(() => {
+        window.location.href = "/api/login";
+      }, 500);
+      return;
+    }
+  }, [isAuthenticated, authLoading, toast]);
+
+  const { data: dailyLogs = [], isLoading: logsLoading } = useQuery<DailyLog[]>({
+    queryKey: ["/api/logs", authUser?.id],
+    enabled: !!authUser?.id,
+  });
+
+  const { data: userHabits = [], isLoading: habitsLoading } = useQuery<any[]>({
+    queryKey: ["/api/habits", authUser?.id],
+    enabled: !!authUser?.id,
+  });
+
+  const { data: userChallenges = [], isLoading: challengesLoading } = useQuery<any[]>({
+    queryKey: ["/api/users", authUser?.id, "challenges"],
+    enabled: !!authUser?.id,
+  });
+
+  const todaysLog = dailyLogs.find((log: DailyLog) => log.date === today);
+
+  // Update form when today's log loads
+  useEffect(() => {
+    if (todaysLog) {
+      setDailyData({
+        waterIntake: todaysLog.waterIntake || 0,
+        mood: todaysLog.mood || "",
+        sleepHours: todaysLog.sleepHours || "",
+        gutHealth: todaysLog.gutHealth || "",
+      });
+    }
+  }, [todaysLog]);
+
+  const saveLogMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const response = await apiRequest("POST", "/api/log", {
+        ...data,
+        userId: authUser?.id,
+        date: today,
+      });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/logs", authUser?.id] });
+      toast({
+        title: "Daily update saved! ✨",
+        description: "Your wellness data has been recorded.",
+      });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+        return;
+      }
+      toast({
+        title: "Save failed",
+        description: "Please try again later",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const completeHabitMutation = useMutation({
+    mutationFn: async ({ habitId }: { habitId: string }) => {
+      const response = await apiRequest("POST", `/api/habits/${habitId}/complete`, {
+        userId: authUser?.id,
+        date: today,
+      });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/logs", authUser?.id] });
+      toast({
+        title: "Great job! 🎉",
+        description: "Habit marked as complete for today.",
+      });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+        return;
+      }
+      toast({
+        title: "Update failed",
+        description: "Please try again later",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleSaveLog = () => {
+    saveLogMutation.mutate(dailyData);
+  };
+
+  const handleCompleteHabit = (habitId: string) => {
+    completeHabitMutation.mutate({ habitId });
+  };
+
+  // Calculate streak and stats
+  const currentStreak = authUser?.currentStreak || 0;
+  const recentLogs = dailyLogs.slice(-7);
+  const weeklyWaterAvg = recentLogs.reduce((sum: number, log: DailyLog) => sum + (log.waterIntake || 0), 0) / Math.max(recentLogs.length, 1);
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-green-50 via-blue-50 to-purple-50 p-6">
+        <div className="mx-auto max-w-6xl">
+          <div className="flex items-center justify-center h-64">
+            <div className="text-center">
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto"></div>
+              <p className="mt-4 text-gray-600">Loading your dashboard...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-green-50 via-blue-50 to-purple-50 p-6" data-testid="home-dashboard">
+      <div className="mx-auto max-w-6xl">
+        {/* Welcome Header */}
+        <div className="mb-8">
+          <h1 className="text-4xl font-bold text-gray-800 mb-2">
+            Welcome back, {authUser?.firstName || authUser?.nickname || "Wellness Warrior"}! 👋
+          </h1>
+          <p className="text-xl text-gray-600">
+            Ready to continue your wellness journey today?
+          </p>
+        </div>
+
+        {/* Stats Overview */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+          <Card className="bg-gradient-to-br from-green-500 to-green-600 text-white">
+            <CardContent className="pt-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-green-100">Current Streak</p>
+                  <p className="text-3xl font-bold">{currentStreak}</p>
+                  <p className="text-green-100 text-sm">days</p>
+                </div>
+                <TrendingUp className="h-8 w-8 text-green-200" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-gradient-to-br from-blue-500 to-blue-600 text-white">
+            <CardContent className="pt-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-blue-100">Weekly Water Avg</p>
+                  <p className="text-3xl font-bold">{weeklyWaterAvg.toFixed(1)}</p>
+                  <p className="text-blue-100 text-sm">glasses</p>
+                </div>
+                <Droplets className="h-8 w-8 text-blue-200" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-gradient-to-br from-purple-500 to-purple-600 text-white">
+            <CardContent className="pt-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-purple-100">Total XP</p>
+                  <p className="text-3xl font-bold">{authUser?.totalXP || 0}</p>
+                  <p className="text-purple-100 text-sm">points</p>
+                </div>
+                <Sparkles className="h-8 w-8 text-purple-200" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-gradient-to-br from-orange-500 to-orange-600 text-white">
+            <CardContent className="pt-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-orange-100">Active Challenges</p>
+                  <p className="text-3xl font-bold">{userChallenges.length}</p>
+                  <p className="text-orange-100 text-sm">joined</p>
+                </div>
+                <Target className="h-8 w-8 text-orange-200" />
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="grid gap-8 lg:grid-cols-3">
+          {/* Daily Tracking */}
+          <div className="lg:col-span-2 space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <Calendar className="h-5 w-5" />
+                  <span>Today's Wellness Check-In</span>
+                  <Badge variant="outline">{today}</Badge>
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="grid gap-4 md:grid-cols-2">
+                  <div>
+                    <Label htmlFor="waterIntake" className="flex items-center space-x-2">
+                      <Droplets className="h-4 w-4 text-blue-500" />
+                      <span>Water Intake (glasses)</span>
+                    </Label>
+                    <Input
+                      id="waterIntake"
+                      type="number"
+                      min="0"
+                      max="20"
+                      value={dailyData.waterIntake}
+                      onChange={(e) => setDailyData(prev => ({ ...prev, waterIntake: parseInt(e.target.value) || 0 }))}
+                      className="mt-1"
+                      data-testid="input-water-intake"
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="sleepHours" className="flex items-center space-x-2">
+                      <Moon className="h-4 w-4 text-purple-500" />
+                      <span>Sleep (hours)</span>
+                    </Label>
+                    <Input
+                      id="sleepHours"
+                      type="number"
+                      step="0.5"
+                      min="0"
+                      max="24"
+                      value={dailyData.sleepHours}
+                      onChange={(e) => setDailyData(prev => ({ ...prev, sleepHours: e.target.value }))}
+                      className="mt-1"
+                      placeholder="7.5"
+                      data-testid="input-sleep-hours"
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="mood" className="flex items-center space-x-2">
+                      <Heart className="h-4 w-4 text-pink-500" />
+                      <span>Mood</span>
+                    </Label>
+                    <select
+                      id="mood"
+                      value={dailyData.mood}
+                      onChange={(e) => setDailyData(prev => ({ ...prev, mood: e.target.value }))}
+                      className="w-full mt-1 rounded-md border border-gray-300 bg-background px-3 py-2"
+                      data-testid="select-mood"
+                    >
+                      <option value="">Select mood</option>
+                      <option value="😊">😊 Great</option>
+                      <option value="🙂">🙂 Good</option>
+                      <option value="😐">😐 Okay</option>
+                      <option value="😔">😔 Low</option>
+                      <option value="😰">😰 Stressed</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <Label htmlFor="gutHealth" className="flex items-center space-x-2">
+                      <span>🌿</span>
+                      <span>Gut Health</span>
+                    </Label>
+                    <select
+                      id="gutHealth"
+                      value={dailyData.gutHealth}
+                      onChange={(e) => setDailyData(prev => ({ ...prev, gutHealth: e.target.value }))}
+                      className="w-full mt-1 rounded-md border border-gray-300 bg-background px-3 py-2"
+                      data-testid="select-gut-health"
+                    >
+                      <option value="">Select status</option>
+                      <option value="great">🎉 Great</option>
+                      <option value="good">✅ Good</option>
+                      <option value="okay">😐 Okay</option>
+                      <option value="bloated">🎈 Bloated</option>
+                      <option value="irregular">⚠️ Irregular</option>
+                    </select>
+                  </div>
+                </div>
+
+                <Button 
+                  onClick={handleSaveLog}
+                  disabled={saveLogMutation.isPending}
+                  className="w-full bg-green-600 hover:bg-green-700"
+                  data-testid="button-save-daily-log"
+                >
+                  <Plus className="mr-2 h-4 w-4" />
+                  {saveLogMutation.isPending ? "Saving..." : "Save Daily Update"}
+                </Button>
+              </CardContent>
+            </Card>
+
+            {/* Recent Logs */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Recent Updates</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {logsLoading ? (
+                  <div className="text-center py-4">
+                    <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-green-600 mx-auto"></div>
+                  </div>
+                ) : recentLogs.length > 0 ? (
+                  <div className="space-y-3">
+                    {recentLogs.slice().reverse().map((log: DailyLog) => (
+                      <div key={log.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                        <div className="flex items-center space-x-4">
+                          <span className="text-sm font-medium">{log.date}</span>
+                          <div className="flex items-center space-x-2 text-sm text-gray-600">
+                            <span>💧 {log.waterIntake}</span>
+                            <span>{log.mood}</span>
+                            <span>😴 {log.sleepHours}h</span>
+                          </div>
+                        </div>
+                        {log.habitCompleted && (
+                          <CheckCircle className="h-4 w-4 text-green-500" />
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-6 text-gray-500">
+                    <Calendar className="h-12 w-12 text-gray-400 mx-auto mb-2" />
+                    <p className="text-sm">No updates yet</p>
+                    <p className="text-xs">Start tracking your wellness journey above!</p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Sidebar */}
+          <div className="space-y-6">
+            {/* Daily Habits */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Today's Habits</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {habitsLoading ? (
+                  <div className="text-center py-4">
+                    <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-green-600 mx-auto"></div>
+                  </div>
+                ) : userHabits.length > 0 ? (
+                  <div className="space-y-3">
+                    {userHabits.map((habit: any) => (
+                      <div key={habit.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                        <div>
+                          <p className="font-medium text-sm">{habit.title}</p>
+                          <p className="text-xs text-gray-600">{habit.description}</p>
+                        </div>
+                        {todaysLog?.habitCompleted ? (
+                          <CheckCircle className="h-5 w-5 text-green-500" />
+                        ) : (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleCompleteHabit(habit.id)}
+                            disabled={completeHabitMutation.isPending}
+                            data-testid={`button-complete-habit-${habit.id}`}
+                          >
+                            Complete
+                          </Button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-6 text-gray-500">
+                    <Target className="h-12 w-12 text-gray-400 mx-auto mb-2" />
+                    <p className="text-sm">No habits yet</p>
+                    <p className="text-xs">Complete your intake to get personalized habits!</p>
+                    <Link href="/intake">
+                      <Button size="sm" className="mt-3" data-testid="button-start-intake">
+                        Start Assessment
+                      </Button>
+                    </Link>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Quick Actions */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Quick Actions</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <Link href="/challenges">
+                  <Button variant="outline" className="w-full justify-start" data-testid="button-view-challenges">
+                    <Target className="mr-2 h-4 w-4" />
+                    View Challenges
+                  </Button>
+                </Link>
+                <Link href="/communities">
+                  <Button variant="outline" className="w-full justify-start" data-testid="button-view-community">
+                    <Users className="mr-2 h-4 w-4" />
+                    Community Feed
+                  </Button>
+                </Link>
+                <Link href="/profile">
+                  <Button variant="outline" className="w-full justify-start" data-testid="button-view-profile">
+                    <Settings className="mr-2 h-4 w-4" />
+                    Profile Settings
+                  </Button>
+                </Link>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

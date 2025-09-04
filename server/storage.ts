@@ -1,6 +1,7 @@
 import { 
   type User, 
   type InsertUser,
+  type UpsertUser,
   type IntakeResponse,
   type InsertIntakeResponse,
   type DailyLog,
@@ -34,6 +35,7 @@ export interface IStorage {
   getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   updateUser(id: string, updates: Partial<InsertUser>): Promise<User | undefined>;
+  upsertUser(user: UpsertUser): Promise<User>;
 
   // Intake operations
   createIntakeResponse(response: InsertIntakeResponse): Promise<IntakeResponse>;
@@ -143,8 +145,12 @@ export class MemStorage implements IStorage {
     const user: User = { 
       ...insertUser, 
       id, 
+      email: insertUser.email || null,
       createdAt: new Date(),
-      name: insertUser.name || null,
+      updatedAt: new Date(),
+      firstName: insertUser.firstName || null,
+      lastName: insertUser.lastName || null,
+      profileImageUrl: insertUser.profileImageUrl || null,
       nickname: insertUser.nickname || null,
       avatar: insertUser.avatar || null,
       bio: insertUser.bio || null,
@@ -268,11 +274,47 @@ export class MemStorage implements IStorage {
   async updateUser(id: string, updates: Partial<InsertUser>): Promise<User | undefined> {
     const user = this.users.get(id);
     if (user) {
-      const updatedUser = { ...user, ...updates };
+      const updatedUser = { ...user, ...updates, updatedAt: new Date() };
       this.users.set(id, updatedUser);
       return updatedUser;
     }
     return undefined;
+  }
+
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    const existingUser = this.users.get(userData.id);
+    if (existingUser) {
+      const updatedUser = {
+        ...existingUser,
+        ...userData,
+        updatedAt: new Date()
+      };
+      this.users.set(userData.id, updatedUser);
+      return updatedUser;
+    } else {
+      const newUser: User = {
+        ...userData,
+        email: userData.email || null,
+        firstName: userData.firstName || null,
+        lastName: userData.lastName || null,
+        profileImageUrl: userData.profileImageUrl || null,
+        nickname: null,
+        avatar: null,
+        bio: null,
+        defaultPrivacy: "private",
+        allowDirectMessages: true,
+        showInDirectory: false,
+        totalXP: 0,
+        currentStreak: 0,
+        longestStreak: 0,
+        lastCheckInDate: null,
+        completedOnboarding: false,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      };
+      this.users.set(userData.id, newUser);
+      return newUser;
+    }
   }
 
   // Community Features - Groups

@@ -8,22 +8,51 @@ import Landing from "@/pages/landing";
 import Intake from "@/pages/intake";
 import Insights from "@/pages/insights";
 import Dashboard from "@/pages/dashboard";
+import Home from "@/pages/home";
+import Profile from "@/pages/profile";
 import ProfileOnboarding from "@/pages/profile-onboarding";
 import Challenges from "@/pages/challenges";
 import Communities from "@/pages/communities";
 import NotFound from "@/pages/not-found";
+import { useAuth } from "@/hooks/useAuth";
 
 function Router() {
+  const { isAuthenticated, isLoading } = useAuth();
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-green-50 via-blue-50 to-purple-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <Switch>
-      <Route path="/" component={Landing} />
-      <Route path="/intake" component={Intake} />
-      <Route path="/insights/:userId" component={Insights} />
-      <Route path="/dashboard/:userId" component={Dashboard} />
-      <Route path="/profile-onboarding" component={ProfileOnboarding} />
-      <Route path="/challenges" component={Challenges} />
-      <Route path="/communities" component={Communities} />
-      <Route component={NotFound} />
+      {isAuthenticated ? (
+        <>
+          <Route path="/" component={Home} />
+          <Route path="/profile" component={Profile} />
+          <Route path="/challenges" component={Challenges} />
+          <Route path="/communities" component={Communities} />
+          <Route path="/intake" component={Intake} />
+          <Route path="/insights/:userId" component={Insights} />
+          <Route path="/dashboard/:userId" component={Dashboard} />
+          <Route path="/profile-onboarding" component={ProfileOnboarding} />
+          <Route component={NotFound} />
+        </>
+      ) : (
+        <>
+          <Route path="/" component={Landing} />
+          <Route path="/intake" component={Intake} />
+          <Route path="/insights/:userId" component={Insights} />
+          <Route path="/dashboard/:userId" component={Dashboard} />
+          <Route component={Landing} />
+        </>
+      )}
     </Switch>
   );
 }
