@@ -7,6 +7,21 @@ export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   email: text("email").notNull().unique(),
   name: text("name"),
+  // Community profile fields
+  nickname: text("nickname"),
+  avatar: text("avatar"), // URL or emoji
+  bio: text("bio"),
+  // Privacy preferences
+  defaultPrivacy: text("default_privacy").default("private"), // private, group, public
+  allowDirectMessages: boolean("allow_direct_messages").default(true),
+  showInDirectory: boolean("show_in_directory").default(false),
+  // Gamification
+  totalXP: integer("total_xp").default(0),
+  currentStreak: integer("current_streak").default(0),
+  longestStreak: integer("longest_streak").default(0),
+  lastCheckInDate: text("last_check_in_date"), // YYYY-MM-DD format
+  // Preferences
+  completedOnboarding: boolean("completed_onboarding").default(false),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -36,6 +51,11 @@ export const dailyLogs = pgTable("daily_logs", {
   gutHealth: text("gut_health"), // bloated, irregular, good, great
   mealsLogged: text("meals_logged").array().default(sql`'{}'::text[]`), // array of meal descriptions
   habitCompleted: boolean("habit_completed").default(false),
+  // Community sharing options
+  notes: text("notes"), // optional daily notes
+  photo: text("photo"), // optional photo URL
+  shareLevel: text("share_level").default("private"), // private, group, public
+  xpEarned: integer("xp_earned").default(0), // XP earned this day
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -56,6 +76,95 @@ export const insights = pgTable("insights", {
   description: text("description").notNull(),
   insightType: text("insight_type").notNull(), // sleep, digestion, energy, etc
   recommendation: text("recommendation"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Community and Group Features
+export const groups = pgTable("groups", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  description: text("description"),
+  type: text("type").default("public"), // public, private
+  creatorId: varchar("creator_id").references(() => users.id),
+  memberCount: integer("member_count").default(0),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const groupMembers = pgTable("group_members", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  groupId: varchar("group_id").references(() => groups.id),
+  userId: varchar("user_id").references(() => users.id),
+  role: text("role").default("member"), // member, admin, creator
+  joinedAt: timestamp("joined_at").defaultNow().notNull(),
+});
+
+export const challenges = pgTable("challenges", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  type: text("type").notNull(), // fiber_fix, hydration_boost, sleep_routine, etc
+  duration: integer("duration").notNull(), // days
+  xpReward: integer("xp_reward").default(50),
+  isGlobal: boolean("is_global").default(true), // false for group-specific challenges
+  groupId: varchar("group_id").references(() => groups.id), // null for global challenges
+  creatorId: varchar("creator_id").references(() => users.id),
+  startDate: text("start_date"), // YYYY-MM-DD format
+  endDate: text("end_date"), // YYYY-MM-DD format
+  participantCount: integer("participant_count").default(0),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const challengeParticipants = pgTable("challenge_participants", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  challengeId: varchar("challenge_id").references(() => challenges.id),
+  userId: varchar("user_id").references(() => users.id),
+  progress: integer("progress").default(0), // days completed
+  isCompleted: boolean("is_completed").default(false),
+  completedAt: timestamp("completed_at"),
+  joinedAt: timestamp("joined_at").defaultNow().notNull(),
+});
+
+export const badges = pgTable("badges", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  description: text("description").notNull(),
+  icon: text("icon").notNull(), // emoji or icon name
+  type: text("type").notNull(), // streak, challenge, milestone
+  requirement: integer("requirement"), // days for streak, XP for milestone, etc
+  xpValue: integer("xp_value").default(10),
+  rarity: text("rarity").default("common"), // common, rare, epic, legendary
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const userBadges = pgTable("user_badges", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id),
+  badgeId: varchar("badge_id").references(() => badges.id),
+  earnedAt: timestamp("earned_at").defaultNow().notNull(),
+});
+
+export const communityPosts = pgTable("community_posts", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id),
+  groupId: varchar("group_id").references(() => groups.id), // null for public posts
+  challengeId: varchar("challenge_id").references(() => challenges.id), // if related to challenge
+  type: text("type").notNull(), // checkin, badge_earned, challenge_completed, milestone, general
+  content: text("content"),
+  photo: text("photo"), // optional photo URL
+  visibility: text("visibility").default("group"), // private, group, public
+  metadata: text("metadata"), // JSON string for additional data
+  reactions: text("reactions").array().default(sql`'{}'::text[]`), // array of emoji reactions
+  isAnonymous: boolean("is_anonymous").default(false),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const postReactions = pgTable("post_reactions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  postId: varchar("post_id").references(() => communityPosts.id),
+  userId: varchar("user_id").references(() => users.id),
+  reaction: text("reaction").notNull(), // emoji
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -85,6 +194,46 @@ export const insertInsightSchema = createInsertSchema(insights).omit({
   createdAt: true,
 });
 
+export const insertGroupSchema = createInsertSchema(groups).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertGroupMemberSchema = createInsertSchema(groupMembers).omit({
+  id: true,
+  joinedAt: true,
+});
+
+export const insertChallengeSchema = createInsertSchema(challenges).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertChallengeParticipantSchema = createInsertSchema(challengeParticipants).omit({
+  id: true,
+  joinedAt: true,
+});
+
+export const insertBadgeSchema = createInsertSchema(badges).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertUserBadgeSchema = createInsertSchema(userBadges).omit({
+  id: true,
+  earnedAt: true,
+});
+
+export const insertCommunityPostSchema = createInsertSchema(communityPosts).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertPostReactionSchema = createInsertSchema(postReactions).omit({
+  id: true,
+  createdAt: true,
+});
+
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -100,3 +249,27 @@ export type InsertUserHabit = z.infer<typeof insertUserHabitSchema>;
 
 export type Insight = typeof insights.$inferSelect;
 export type InsertInsight = z.infer<typeof insertInsightSchema>;
+
+export type Group = typeof groups.$inferSelect;
+export type InsertGroup = z.infer<typeof insertGroupSchema>;
+
+export type GroupMember = typeof groupMembers.$inferSelect;
+export type InsertGroupMember = z.infer<typeof insertGroupMemberSchema>;
+
+export type Challenge = typeof challenges.$inferSelect;
+export type InsertChallenge = z.infer<typeof insertChallengeSchema>;
+
+export type ChallengeParticipant = typeof challengeParticipants.$inferSelect;
+export type InsertChallengeParticipant = z.infer<typeof insertChallengeParticipantSchema>;
+
+export type Badge = typeof badges.$inferSelect;
+export type InsertBadge = z.infer<typeof insertBadgeSchema>;
+
+export type UserBadge = typeof userBadges.$inferSelect;
+export type InsertUserBadge = z.infer<typeof insertUserBadgeSchema>;
+
+export type CommunityPost = typeof communityPosts.$inferSelect;
+export type InsertCommunityPost = z.infer<typeof insertCommunityPostSchema>;
+
+export type PostReaction = typeof postReactions.$inferSelect;
+export type InsertPostReaction = z.infer<typeof insertPostReactionSchema>;

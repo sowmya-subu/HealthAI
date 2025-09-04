@@ -6,7 +6,15 @@ import {
   insertDailyLogSchema,
   insertUserSchema,
   insertUserHabitSchema,
-  insertInsightSchema 
+  insertInsightSchema,
+  insertGroupSchema,
+  insertGroupMemberSchema,
+  insertChallengeSchema,
+  insertChallengeParticipantSchema,
+  insertBadgeSchema,
+  insertUserBadgeSchema,
+  insertCommunityPostSchema,
+  insertPostReactionSchema
 } from "@shared/schema";
 import { z } from "zod";
 
@@ -151,6 +159,345 @@ export async function registerRoutes(app: Express): Promise<Server> {
       },
       suggestion: "Great balance! Consider adding a handful of leafy greens next time."
     });
+  });
+
+  // === COMMUNITY FEATURES ROUTES ===
+
+  // User Profile Management
+  app.get("/api/users/:userId/profile", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+      res.json(user);
+    } catch (error) {
+      console.error("Get profile error:", error);
+      res.status(500).json({ error: "Failed to retrieve profile" });
+    }
+  });
+
+  app.patch("/api/users/:userId/profile", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const validatedData = insertUserSchema.partial().parse(req.body);
+      const updatedUser = await storage.updateUser(userId, validatedData);
+      
+      if (!updatedUser) {
+        return res.status(404).json({ error: "User not found" });
+      }
+      
+      res.json(updatedUser);
+    } catch (error) {
+      console.error("Update profile error:", error);
+      res.status(400).json({ error: "Invalid profile data" });
+    }
+  });
+
+  // Groups Management
+  app.get("/api/groups", async (req, res) => {
+    try {
+      const groups = await storage.getAllGroups();
+      res.json(groups);
+    } catch (error) {
+      console.error("Get groups error:", error);
+      res.status(500).json({ error: "Failed to retrieve groups" });
+    }
+  });
+
+  app.post("/api/groups", async (req, res) => {
+    try {
+      const validatedData = insertGroupSchema.parse(req.body);
+      const group = await storage.createGroup(validatedData);
+      
+      // Auto-add creator as admin
+      if (validatedData.creatorId) {
+        await storage.addGroupMember({
+          groupId: group.id,
+          userId: validatedData.creatorId,
+          role: "creator"
+        });
+      }
+      
+      res.json(group);
+    } catch (error) {
+      console.error("Create group error:", error);
+      res.status(400).json({ error: "Invalid group data" });
+    }
+  });
+
+  app.get("/api/groups/:groupId", async (req, res) => {
+    try {
+      const { groupId } = req.params;
+      const group = await storage.getGroup(groupId);
+      if (!group) {
+        return res.status(404).json({ error: "Group not found" });
+      }
+      res.json(group);
+    } catch (error) {
+      console.error("Get group error:", error);
+      res.status(500).json({ error: "Failed to retrieve group" });
+    }
+  });
+
+  app.post("/api/groups/:groupId/join", async (req, res) => {
+    try {
+      const { groupId } = req.params;
+      const { userId } = req.body;
+      
+      const member = await storage.addGroupMember({
+        groupId,
+        userId,
+        role: "member"
+      });
+      
+      res.json(member);
+    } catch (error) {
+      console.error("Join group error:", error);
+      res.status(400).json({ error: "Failed to join group" });
+    }
+  });
+
+  app.delete("/api/groups/:groupId/members/:userId", async (req, res) => {
+    try {
+      const { groupId, userId } = req.params;
+      const success = await storage.removeGroupMember(groupId, userId);
+      
+      if (!success) {
+        return res.status(404).json({ error: "Membership not found" });
+      }
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Leave group error:", error);
+      res.status(500).json({ error: "Failed to leave group" });
+    }
+  });
+
+  app.get("/api/users/:userId/groups", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const groups = await storage.getUserGroups(userId);
+      res.json(groups);
+    } catch (error) {
+      console.error("Get user groups error:", error);
+      res.status(500).json({ error: "Failed to retrieve user groups" });
+    }
+  });
+
+  // Challenges Management
+  app.get("/api/challenges", async (req, res) => {
+    try {
+      const challenges = await storage.getActiveChallenges();
+      res.json(challenges);
+    } catch (error) {
+      console.error("Get challenges error:", error);
+      res.status(500).json({ error: "Failed to retrieve challenges" });
+    }
+  });
+
+  app.post("/api/challenges", async (req, res) => {
+    try {
+      const validatedData = insertChallengeSchema.parse(req.body);
+      const challenge = await storage.createChallenge(validatedData);
+      res.json(challenge);
+    } catch (error) {
+      console.error("Create challenge error:", error);
+      res.status(400).json({ error: "Invalid challenge data" });
+    }
+  });
+
+  app.get("/api/challenges/:challengeId", async (req, res) => {
+    try {
+      const { challengeId } = req.params;
+      const challenge = await storage.getChallenge(challengeId);
+      if (!challenge) {
+        return res.status(404).json({ error: "Challenge not found" });
+      }
+      res.json(challenge);
+    } catch (error) {
+      console.error("Get challenge error:", error);
+      res.status(500).json({ error: "Failed to retrieve challenge" });
+    }
+  });
+
+  app.post("/api/challenges/:challengeId/join", async (req, res) => {
+    try {
+      const { challengeId } = req.params;
+      const { userId } = req.body;
+      
+      const participant = await storage.joinChallenge({
+        challengeId,
+        userId,
+        progress: 0,
+        isCompleted: false
+      });
+      
+      res.json(participant);
+    } catch (error) {
+      console.error("Join challenge error:", error);
+      res.status(400).json({ error: "Failed to join challenge" });
+    }
+  });
+
+  app.patch("/api/challenges/:challengeId/progress", async (req, res) => {
+    try {
+      const { challengeId } = req.params;
+      const { userId, progress } = req.body;
+      
+      const updatedParticipant = await storage.updateChallengeProgress(challengeId, userId, progress);
+      
+      if (!updatedParticipant) {
+        return res.status(404).json({ error: "Participation not found" });
+      }
+      
+      // Check for badge awards on completion
+      if (updatedParticipant.isCompleted) {
+        await awardCompletionBadges(userId, challengeId);
+      }
+      
+      res.json(updatedParticipant);
+    } catch (error) {
+      console.error("Update progress error:", error);
+      res.status(400).json({ error: "Failed to update progress" });
+    }
+  });
+
+  app.get("/api/users/:userId/challenges", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const challenges = await storage.getUserChallenges(userId);
+      res.json(challenges);
+    } catch (error) {
+      console.error("Get user challenges error:", error);
+      res.status(500).json({ error: "Failed to retrieve user challenges" });
+    }
+  });
+
+  // Badges and Gamification
+  app.get("/api/badges", async (req, res) => {
+    try {
+      const badges = await storage.getAllBadges();
+      res.json(badges);
+    } catch (error) {
+      console.error("Get badges error:", error);
+      res.status(500).json({ error: "Failed to retrieve badges" });
+    }
+  });
+
+  app.get("/api/users/:userId/badges", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const badges = await storage.getUserBadges(userId);
+      res.json(badges);
+    } catch (error) {
+      console.error("Get user badges error:", error);
+      res.status(500).json({ error: "Failed to retrieve user badges" });
+    }
+  });
+
+  // Community Posts and Feed
+  app.post("/api/posts", async (req, res) => {
+    try {
+      const validatedData = insertCommunityPostSchema.parse(req.body);
+      const post = await storage.createPost(validatedData);
+      res.json(post);
+    } catch (error) {
+      console.error("Create post error:", error);
+      res.status(400).json({ error: "Invalid post data" });
+    }
+  });
+
+  app.get("/api/users/:userId/feed", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const posts = await storage.getFeedPosts(userId);
+      res.json(posts);
+    } catch (error) {
+      console.error("Get feed error:", error);
+      res.status(500).json({ error: "Failed to retrieve feed" });
+    }
+  });
+
+  app.get("/api/groups/:groupId/posts", async (req, res) => {
+    try {
+      const { groupId } = req.params;
+      const posts = await storage.getGroupPosts(groupId);
+      res.json(posts);
+    } catch (error) {
+      console.error("Get group posts error:", error);
+      res.status(500).json({ error: "Failed to retrieve group posts" });
+    }
+  });
+
+  app.post("/api/posts/:postId/reactions", async (req, res) => {
+    try {
+      const { postId } = req.params;
+      const { userId, reaction } = req.body;
+      
+      const postReaction = await storage.addReaction({
+        postId,
+        userId,
+        reaction
+      });
+      
+      res.json(postReaction);
+    } catch (error) {
+      console.error("Add reaction error:", error);
+      res.status(400).json({ error: "Failed to add reaction" });
+    }
+  });
+
+  app.delete("/api/posts/:postId/reactions/:userId", async (req, res) => {
+    try {
+      const { postId, userId } = req.params;
+      const success = await storage.removeReaction(postId, userId);
+      
+      if (!success) {
+        return res.status(404).json({ error: "Reaction not found" });
+      }
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Remove reaction error:", error);
+      res.status(500).json({ error: "Failed to remove reaction" });
+    }
+  });
+
+  // Enhanced daily logging with community features
+  app.patch("/api/logs/:logId/share", async (req, res) => {
+    try {
+      const { logId } = req.params;
+      const { shareLevel, notes, photo } = req.body;
+      
+      const updatedLog = await storage.updateDailyLog(logId, {
+        shareLevel,
+        notes,
+        photo
+      });
+      
+      if (!updatedLog) {
+        return res.status(404).json({ error: "Log not found" });
+      }
+      
+      // Create community post if sharing
+      if (shareLevel !== "private") {
+        await storage.createPost({
+          userId: updatedLog.userId!,
+          type: "checkin",
+          content: notes || "Daily check-in completed!",
+          photo,
+          visibility: shareLevel,
+          metadata: JSON.stringify({ logId, date: updatedLog.date })
+        });
+      }
+      
+      res.json(updatedLog);
+    } catch (error) {
+      console.error("Share log error:", error);
+      res.status(400).json({ error: "Failed to share log" });
+    }
   });
 
   const httpServer = createServer(app);
@@ -372,3 +719,106 @@ async function generateRecommendedHabit(userId: string, responses: any) {
 
   return habit;
 }
+
+// Helper function to award badges on challenge completion
+async function awardCompletionBadges(userId: string, challengeId: string) {
+  const challenge = await storage.getChallenge(challengeId);
+  if (!challenge) return;
+
+  // Award challenge completion badge
+  const challengeBadge = await storage.createBadge({
+    name: `${challenge.title} Champion`,
+    description: `Completed the ${challenge.title} challenge`,
+    icon: "🏆",
+    type: "challenge",
+    requirement: 1,
+    xpValue: challenge.xpReward || 50,
+    rarity: "rare"
+  });
+
+  await storage.awardBadge({
+    userId,
+    badgeId: challengeBadge.id
+  });
+
+  // Award XP to user
+  const user = await storage.getUser(userId);
+  if (user) {
+    await storage.updateUser(userId, {
+      totalXP: (user.totalXP || 0) + (challenge.xpReward || 50)
+    });
+  }
+}
+
+// Initialize default challenges and badges on startup
+async function initializeDefaultContent() {
+  // Create default challenges
+  const defaultChallenges = [
+    {
+      title: "10-Day Fiber Fix",
+      description: "Include fiber-rich foods in every meal for 10 days",
+      type: "fiber_fix",
+      duration: 10,
+      xpReward: 100,
+      isGlobal: true
+    },
+    {
+      title: "Hydration Hero",
+      description: "Drink 8 glasses of water daily for 7 days",
+      type: "hydration_boost",
+      duration: 7,
+      xpReward: 75,
+      isGlobal: true
+    },
+    {
+      title: "Sleep Sync",
+      description: "Maintain consistent sleep schedule for 14 days",
+      type: "sleep_routine",
+      duration: 14,
+      xpReward: 150,
+      isGlobal: true
+    }
+  ];
+
+  for (const challenge of defaultChallenges) {
+    await storage.createChallenge(challenge);
+  }
+
+  // Create default badges
+  const defaultBadges = [
+    {
+      name: "First Steps",
+      description: "Completed your first daily check-in",
+      icon: "👶",
+      type: "milestone",
+      requirement: 1,
+      xpValue: 10,
+      rarity: "common"
+    },
+    {
+      name: "Week Warrior",
+      description: "Maintained a 7-day streak",
+      icon: "🔥",
+      type: "streak",
+      requirement: 7,
+      xpValue: 50,
+      rarity: "rare"
+    },
+    {
+      name: "Community Builder",
+      description: "Joined your first group",
+      icon: "🤝",
+      type: "milestone",
+      requirement: 1,
+      xpValue: 25,
+      rarity: "common"
+    }
+  ];
+
+  for (const badge of defaultBadges) {
+    await storage.createBadge(badge);
+  }
+}
+
+// Initialize content on startup
+initializeDefaultContent().catch(console.error);
