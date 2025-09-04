@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { Calendar, Users, Trophy, Target, Clock, CheckCircle, ArrowRight } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
+import { useAuth } from "@/hooks/useAuth";
 
 interface Challenge {
   id: string;
@@ -35,9 +36,19 @@ export default function Challenges() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [selectedTab, setSelectedTab] = useState("discover");
+  const { user } = useAuth();
   
-  // Mock user ID - in real app would come from auth context
-  const userId = new URLSearchParams(window.location.search).get("userId") || "demo-user";
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-green-50 via-blue-50 to-purple-50 flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-gray-600">Please log in to view challenges.</p>
+        </div>
+      </div>
+    );
+  }
+  
+  const userId = user.id;
 
   const { data: challenges = [], isLoading: challengesLoading } = useQuery<Challenge[]>({
     queryKey: ["/api/challenges"],
