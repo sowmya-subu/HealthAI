@@ -10,6 +10,7 @@ import Insights from "@/pages/insights";
 import Dashboard from "@/pages/dashboard";
 import ProfileOnboarding from "@/pages/profile-onboarding";
 import Challenges from "@/pages/challenges";
+import Communities from "@/pages/communities";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -21,6 +22,7 @@ function Router() {
       <Route path="/dashboard/:userId" component={Dashboard} />
       <Route path="/profile-onboarding" component={ProfileOnboarding} />
       <Route path="/challenges" component={Challenges} />
+      <Route path="/communities" component={Communities} />
       <Route component={NotFound} />
     </Switch>
   );

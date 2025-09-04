@@ -87,6 +87,54 @@ export default function Landing() {
             </Card>
           </div>
         </div>
+
+        {/* Community Features */}
+        <div className="py-20 bg-secondary/10 rounded-3xl">
+          <div className="text-center mb-16">
+            <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
+              Connect & Grow Together
+            </h2>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+              Join our supportive community to share your journey, participate in challenges, and celebrate wins together.
+            </p>
+          </div>
+          
+          <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+            <Card className="shadow-md hover:shadow-lg transition-shadow">
+              <CardContent className="p-8">
+                <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mb-4">
+                  <span className="text-2xl">🎯</span>
+                </div>
+                <h3 className="text-xl font-semibold mb-3">Wellness Challenges</h3>
+                <p className="text-muted-foreground mb-4">
+                  Join group challenges like "10-Day Fiber Fix" and "Hydration Hero" to build healthy habits with others.
+                </p>
+                <Link href="/challenges">
+                  <Button variant="outline" className="w-full" data-testid="button-explore-challenges">
+                    Explore Challenges
+                  </Button>
+                </Link>
+              </CardContent>
+            </Card>
+            
+            <Card className="shadow-md hover:shadow-lg transition-shadow">
+              <CardContent className="p-8">
+                <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mb-4">
+                  <span className="text-2xl">🤝</span>
+                </div>
+                <h3 className="text-xl font-semibold mb-3">Community Support</h3>
+                <p className="text-muted-foreground mb-4">
+                  Share your progress, ask questions, and celebrate wins in a privacy-first community environment.
+                </p>
+                <Link href="/communities">
+                  <Button variant="outline" className="w-full" data-testid="button-join-community">
+                    Join Community
+                  </Button>
+                </Link>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
       </div>
     </main>
   );

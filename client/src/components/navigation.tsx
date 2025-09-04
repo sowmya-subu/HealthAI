@@ -22,6 +22,20 @@ export default function Navigation() {
               Home
             </Link>
             <Link 
+              href="/challenges" 
+              className={`transition-colors ${location === '/challenges' ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+              data-testid="nav-challenges"
+            >
+              Challenges
+            </Link>
+            <Link 
+              href="/communities" 
+              className={`transition-colors ${location === '/communities' ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+              data-testid="nav-communities"
+            >
+              Community
+            </Link>
+            <Link 
               href="/intake" 
               className={`transition-colors ${location === '/intake' ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
               data-testid="nav-intake"
