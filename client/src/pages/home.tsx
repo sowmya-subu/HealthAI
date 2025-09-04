@@ -19,7 +19,8 @@ import {
   CheckCircle,
   Target,
   Users,
-  Sparkles
+  Sparkles,
+  Settings
 } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { isUnauthorizedError } from "@/lib/authUtils";

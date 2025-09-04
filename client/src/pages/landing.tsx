@@ -1,6 +1,7 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { LogIn } from "lucide-react";
 
 export default function Landing() {
   return (
@@ -16,15 +17,27 @@ export default function Landing() {
             <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
               Discover your wellness journey with personalized insights, gentle habit tracking, and supportive guidance tailored just for you.
             </p>
-            <Link href="/intake">
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Link href="/intake">
+                <Button 
+                  size="lg" 
+                  className="px-8 py-4 text-lg font-medium shadow-lg hover:shadow-xl transform hover:-translate-y-1 duration-200"
+                  data-testid="button-start-journey"
+                >
+                  Start Your Wellness Journey
+                </Button>
+              </Link>
               <Button 
+                variant="outline"
                 size="lg" 
+                onClick={() => window.location.href = '/api/login'}
                 className="px-8 py-4 text-lg font-medium shadow-lg hover:shadow-xl transform hover:-translate-y-1 duration-200"
-                data-testid="button-start-journey"
+                data-testid="button-login"
               >
-                Start Your Wellness Journey
+                <LogIn className="h-5 w-5 mr-2" />
+                Log In to Dashboard
               </Button>
-            </Link>
+            </div>
           </div>
           
           {/* Hero Image */}
