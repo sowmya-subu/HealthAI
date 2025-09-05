@@ -45,7 +45,9 @@ export default function Home() {
     mood: "",
     sleepHours: "",
     gutHealth: "",
+    meals: [] as any[],
   });
+  const [showMealLog, setShowMealLog] = useState(false);
 
   const today = new Date().toISOString().split('T')[0];
 
@@ -94,6 +96,7 @@ export default function Home() {
         mood: todaysLog.mood || "",
         sleepHours: todaysLog.sleepHours || "",
         gutHealth: todaysLog.gutHealth || "",
+        meals: todaysLog.mealsLogged || [],
       });
     }
   }, [todaysLog]);
@@ -305,80 +308,27 @@ export default function Home() {
           </Card>
         </div>
 
-        {/* Insights Section */}
+        {/* Insights Section - Simplified */}
         {userInsights.length > 0 && (
           <div className="mb-8">
-            <div className="flex items-center justify-between mb-6">
-              <div>
-                <h2 className="text-2xl font-bold text-foreground">Your Personalized Insights</h2>
-                <p className="text-muted-foreground">Based on your wellness patterns and responses</p>
-              </div>
-              <Link href={`/insights-report/${authUser?.id}`}>
-                <Button variant="outline" className="flex items-center space-x-2" data-testid="button-learn-more">
-                  <span>Learn More</span>
-                  <span>→</span>
-                </Button>
-              </Link>
-            </div>
-            
-            <div className="space-y-4">
-              {userInsights.slice(0, 2).map((insight: any, index: number) => (
-                <Card key={insight.id} className="shadow-md hover:shadow-lg transition-shadow">
-                  <CardContent className="p-6">
-                    <div className="flex items-start space-x-4">
-                      <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center flex-shrink-0">
-                        <span className="text-xl">
-                          {insight.insightType === 'sleep' ? '💤' : 
-                           insight.insightType === 'digestion' ? '🌱' : 
-                           insight.insightType === 'energy' ? '⚡' : 
-                           insight.insightType === 'constitution' ? '🧘‍♀️' : '💡'}
-                        </span>
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <h3 className="text-lg font-semibold text-foreground mb-2" data-testid={`text-insight-title-${index}`}>
-                          {insight.title}
-                        </h3>
-                        <p className="text-muted-foreground leading-relaxed" data-testid={`text-insight-description-${index}`}>
-                          {insight.description}
-                        </p>
-                        {insight.recommendation && (
-                          <div className="mt-3 p-3 bg-primary/5 rounded-lg">
-                            <p className="text-sm text-primary font-medium">💡 {insight.recommendation}</p>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-              
-              {userInsights.length > 2 && (
-                <Card className="shadow-md border border-primary/20 bg-primary/5">
-                  <CardContent className="p-6 text-center">
-                    <div className="w-12 h-12 bg-primary/20 rounded-lg flex items-center justify-center mx-auto mb-3">
-                      <span className="text-xl">✨</span>
-                    </div>
-                    <h3 className="font-semibold text-foreground mb-1">
-                      {userInsights.length - 2} More Insight{userInsights.length > 3 ? 's' : ''} Available
-                    </h3>
-                    <p className="text-sm text-muted-foreground mb-4">
-                      View your complete personalized report with detailed explanations
-                    </p>
-                    <Link href={`/insights-report/${authUser?.id}`}>
-                      <Button size="sm" data-testid="button-view-all-insights">
-                        View Complete Report
-                      </Button>
-                    </Link>
-                  </CardContent>
-                </Card>
-              )}
-            </div>
-            
-            <div className="mt-6 p-4 bg-accent/10 rounded-lg border border-accent/20">
-              <p className="text-sm text-accent-foreground">
-                💡 As you track more data, your insights become increasingly personalized and accurate
-              </p>
-            </div>
+            <Card className="shadow-md border border-primary/20 bg-primary/5">
+              <CardContent className="p-6 text-center">
+                <div className="w-16 h-16 bg-primary/20 rounded-lg flex items-center justify-center mx-auto mb-4">
+                  <span className="text-2xl">✨</span>
+                </div>
+                <h3 className="text-xl font-semibold text-foreground mb-2">
+                  Your Personalized Insights Are Ready!
+                </h3>
+                <p className="text-muted-foreground mb-4">
+                  Based on your assessment, we've generated {userInsights.length} personalized insights and recommendations.
+                </p>
+                <Link href={`/insights-report/${authUser?.id}`}>
+                  <Button data-testid="button-view-insights-report">
+                    View My Insights Report
+                  </Button>
+                </Link>
+              </CardContent>
+            </Card>
           </div>
         )}
 
@@ -394,7 +344,7 @@ export default function Home() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="grid gap-3 md:grid-cols-4">
+                <div className="grid gap-3 md:grid-cols-5">
                   <div className="text-center">
                     <div className="text-blue-500 text-2xl mb-1">💧</div>
                     <div className="text-xs text-muted-foreground mb-2">Water</div>
@@ -481,7 +431,60 @@ export default function Home() {
                       ))}
                     </div>
                   </div>
+
+                  <div className="text-center">
+                    <div className="text-orange-500 text-2xl mb-1">🍽️</div>
+                    <div className="text-xs text-muted-foreground mb-2">Meal</div>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="h-8 text-xs px-2"
+                      onClick={() => setShowMealLog(!showMealLog)}
+                      data-testid="button-log-meal"
+                    >
+                      {dailyData.meals && dailyData.meals.length > 0 ? dailyData.meals.length : '+'}
+                    </Button>
+                  </div>
                 </div>
+
+                {/* Meal Logging Modal */}
+                {showMealLog && (
+                  <div className="mt-4 p-4 border rounded-lg bg-muted/30">
+                    <div className="flex items-center justify-between mb-3">
+                      <h4 className="font-medium">Log Today's Meals</h4>
+                      <Button 
+                        variant="ghost" 
+                        size="sm" 
+                        onClick={() => setShowMealLog(false)}
+                        data-testid="button-close-meal-log"
+                      >
+                        ×
+                      </Button>
+                    </div>
+                    <div className="space-y-2">
+                      <Input
+                        placeholder="What did you eat? (e.g., Grilled chicken salad with quinoa)"
+                        className="text-sm"
+                        data-testid="input-meal-description"
+                      />
+                      <div className="flex gap-2 text-xs">
+                        <span>How do you feel after eating?</span>
+                        {['Energized ⚡', 'Good ✅', 'Neutral 😐', 'Bloated 🎈', 'Tired 😴'].map((feeling) => (
+                          <button
+                            key={feeling}
+                            className="px-2 py-1 rounded border hover:bg-muted text-xs"
+                            data-testid={`button-meal-feeling-${feeling.split(' ')[0].toLowerCase()}`}
+                          >
+                            {feeling}
+                          </button>
+                        ))}
+                      </div>
+                      <Button size="sm" className="w-full" data-testid="button-add-meal">
+                        Add Meal
+                      </Button>
+                    </div>
+                  </div>
+                )}
 
                 <div className="pt-2">
                   <Button 
@@ -571,25 +574,14 @@ export default function Home() {
                       </div>
                     ))}
                   </div>
-                ) : userInsights.length > 0 ? (
+                ) : (
                   <div className="text-center py-6 text-muted-foreground">
                     <Target className="h-12 w-12 text-muted-foreground/50 mx-auto mb-2" />
                     <p className="text-sm">No habits selected yet</p>
-                    <p className="text-xs">Visit your insights report to choose personalized habits.</p>
-                    <Link href={`/insights-report/${authUser?.id}`}>
-                      <Button size="sm" className="mt-3" data-testid="button-view-insights">
-                        View Insights & Add Habits
-                      </Button>
-                    </Link>
-                  </div>
-                ) : (
-                  <div className="text-center py-6 text-gray-500">
-                    <Target className="h-12 w-12 text-gray-400 mx-auto mb-2" />
-                    <p className="text-sm">Ready to start your wellness journey?</p>
-                    <p className="text-xs">Your personalized habits will appear here once you complete the assessment.</p>
+                    <p className="text-xs">Complete your assessment to get personalized habit recommendations.</p>
                     <Link href="/intake">
                       <Button size="sm" className="mt-3" data-testid="button-start-intake">
-                        Start Assessment
+                        Take Assessment
                       </Button>
                     </Link>
                   </div>
