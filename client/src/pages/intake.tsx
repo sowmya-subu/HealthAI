@@ -157,18 +157,8 @@ export default function Intake() {
         title: "Assessment Complete! 🎉",
         description: "Your personalized insights are ready.",
       });
-      // If already authenticated, go straight to insights
-      if (isAuthenticated) {
-        setLocation(`/insights/${data.userId}`);
-      } else {
-        // Show login prompt for non-authenticated users
-        setResponses(prev => ({ ...prev, userId: data.userId }));
-        setCurrentStep(questions.length);
-        setChatHistory(prev => [...prev, { 
-          type: 'coach', 
-          message: "Perfect! 🎉 Your personalized wellness insights are ready! Creating an account will let you save your progress, track habits, join challenges, and connect with our wellness community. Would you like to create an account to unlock these features?"
-        }]);
-      }
+      // Always go to insights immediately, regardless of auth status
+      setLocation(`/insights/${data.userId}`);
     },
     onError: (error) => {
       console.error("Intake submission failed:", error);
@@ -368,37 +358,6 @@ export default function Intake() {
               />
             )}
 
-            {/* Login Prompt after completion */}
-            {currentStep >= questions.length && responses.userId && (
-              <div className="space-y-4" data-testid="login-prompt">
-                <div className="bg-primary/5 p-6 rounded-lg border border-primary/20">
-                  <h3 className="text-lg font-semibold mb-3 text-center">🌟 Unlock Your Full Wellness Journey</h3>
-                  <div className="space-y-2 text-sm text-muted-foreground mb-4">
-                    <p>✅ Save your personalized insights</p>
-                    <p>✅ Track daily habits and progress</p>
-                    <p>✅ Join wellness challenges</p>
-                    <p>✅ Connect with our supportive community</p>
-                  </div>
-                  <div className="flex flex-col gap-3">
-                    <Button 
-                      onClick={() => setLocation('/login')}
-                      className="w-full"
-                      data-testid="button-create-account"
-                    >
-                      Create Free Account
-                    </Button>
-                    <Button 
-                      variant="outline"
-                      onClick={() => setLocation(`/insights/${responses.userId}`)}
-                      className="w-full"
-                      data-testid="button-continue-guest"
-                    >
-                      Continue as Guest
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            )}
           </CardContent>
         </Card>
       </div>

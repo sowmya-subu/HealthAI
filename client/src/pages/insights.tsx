@@ -3,9 +3,11 @@ import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useAuth } from "@/hooks/useAuth";
 
 export default function Insights() {
   const { userId } = useParams<{ userId: string }>();
+  const { isAuthenticated } = useAuth();
 
   const { data: insights, isLoading } = useQuery({
     queryKey: ["/api/insights", userId],
@@ -83,7 +85,7 @@ export default function Insights() {
         {recommendedHabit && (
           <div className="bg-primary/5 p-8 rounded-xl mb-8">
             <h2 className="text-2xl font-bold text-foreground mb-4 text-center" data-testid="text-habit-title">
-              Your Daily Habit to Try
+              Your Personalized Daily Habit
             </h2>
             <Card className="shadow-sm">
               <CardContent className="p-6">
@@ -106,24 +108,67 @@ export default function Insights() {
                 <p className="text-foreground mb-4">
                   Based on your responses, this gentle practice could help support your wellness goals and create positive momentum in your daily routine.
                 </p>
-                <Link href={`/dashboard/${userId}`}>
-                  <Button className="w-full" data-testid="button-try-habit">
-                    I'll Try This Habit ✓
-                  </Button>
-                </Link>
+                {isAuthenticated ? (
+                  <Link href="/home">
+                    <Button className="w-full" data-testid="button-try-habit">
+                      Start Tracking This Habit ✓
+                    </Button>
+                  </Link>
+                ) : (
+                  <div className="space-y-3">
+                    <p className="text-sm text-muted-foreground text-center">
+                      Create a free account to start tracking this habit and access all features
+                    </p>
+                    <Link href="/login">
+                      <Button className="w-full" data-testid="button-signup-to-track">
+                        Sign Up to Start Tracking
+                      </Button>
+                    </Link>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </div>
         )}
 
-        {/* Navigation to Dashboard */}
-        <div className="text-center">
-          <Link href={`/dashboard/${userId}`}>
-            <Button variant="outline" size="lg" data-testid="button-go-dashboard">
-              Go to Your Wellness Dashboard
-            </Button>
-          </Link>
-        </div>
+        {/* Action Section */}
+        {!isAuthenticated && (
+          <div className="bg-secondary/20 p-8 rounded-xl text-center">
+            <h3 className="text-xl font-semibold mb-4">🌟 Unlock Your Full Wellness Journey</h3>
+            <div className="grid md:grid-cols-2 gap-4 mb-6 text-sm text-muted-foreground">
+              <div className="space-y-2">
+                <p>✅ Save your personalized insights</p>
+                <p>✅ Track daily habits and progress</p>
+              </div>
+              <div className="space-y-2">
+                <p>✅ Join wellness challenges</p>
+                <p>✅ Connect with our community</p>
+              </div>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <Link href="/login">
+                <Button size="lg" data-testid="button-create-account">
+                  Create Free Account
+                </Button>
+              </Link>
+              <Link href="/">
+                <Button variant="outline" size="lg" data-testid="button-continue-browsing">
+                  Continue Browsing
+                </Button>
+              </Link>
+            </div>
+          </div>
+        )}
+        
+        {isAuthenticated && (
+          <div className="text-center">
+            <Link href="/dashboard">
+              <Button variant="outline" size="lg" data-testid="button-go-dashboard">
+                View Your Dashboard
+              </Button>
+            </Link>
+          </div>
+        )}
       </div>
     </div>
   );

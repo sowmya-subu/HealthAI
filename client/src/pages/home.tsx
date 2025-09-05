@@ -442,8 +442,8 @@ export default function Home() {
                 ) : (
                   <div className="text-center py-6 text-gray-500">
                     <Target className="h-12 w-12 text-gray-400 mx-auto mb-2" />
-                    <p className="text-sm">No habits yet</p>
-                    <p className="text-xs">Complete your intake to get personalized habits!</p>
+                    <p className="text-sm">Ready to start your wellness journey?</p>
+                    <p className="text-xs">Your personalized habits will appear here once you complete the assessment.</p>
                     <Link href="/intake">
                       <Button size="sm" className="mt-3" data-testid="button-start-intake">
                         Start Assessment

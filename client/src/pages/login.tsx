@@ -52,7 +52,7 @@ export default function Login() {
           description: "You've successfully logged in",
         });
         // Force page reload to update auth state
-        window.location.href = "/";
+        window.location.href = "/home";
       } else {
         const error = await response.text();
         toast({
@@ -106,7 +106,7 @@ export default function Login() {
           description: "Your account has been created successfully",
         });
         // Force page reload to update auth state
-        window.location.href = "/";
+        window.location.href = "/home";
       } else {
         const error = await response.text();
         toast({
