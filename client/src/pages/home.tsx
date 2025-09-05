@@ -308,30 +308,6 @@ export default function Home() {
           </Card>
         </div>
 
-        {/* Insights Section - Simplified */}
-        {userInsights.length > 0 && (
-          <div className="mb-8">
-            <Card className="shadow-md border border-primary/20 bg-primary/5">
-              <CardContent className="p-6 text-center">
-                <div className="w-16 h-16 bg-primary/20 rounded-lg flex items-center justify-center mx-auto mb-4">
-                  <span className="text-2xl">✨</span>
-                </div>
-                <h3 className="text-xl font-semibold text-foreground mb-2">
-                  Your Personalized Insights Are Ready!
-                </h3>
-                <p className="text-muted-foreground mb-4">
-                  Based on your assessment, we've generated {userInsights.length} personalized insights and recommendations.
-                </p>
-                <Link href={`/insights-report/${authUser?.id}`}>
-                  <Button data-testid="button-view-insights-report">
-                    View My Insights Report
-                  </Button>
-                </Link>
-              </CardContent>
-            </Card>
-          </div>
-        )}
-
         <div className="grid gap-8 lg:grid-cols-3">
           {/* Daily Tracking */}
           <div className="lg:col-span-2 space-y-6">
@@ -617,6 +593,30 @@ export default function Home() {
             </Card>
           </div>
         </div>
+
+        {/* Insights Section - Lower Priority */}
+        {userInsights.length > 0 && (
+          <div className="mt-8">
+            <Card className="shadow-md border border-primary/20 bg-primary/5">
+              <CardContent className="p-6 text-center">
+                <div className="w-16 h-16 bg-primary/20 rounded-lg flex items-center justify-center mx-auto mb-4">
+                  <span className="text-2xl">✨</span>
+                </div>
+                <h3 className="text-xl font-semibold text-foreground mb-2">
+                  Your Personalized Insights Are Ready!
+                </h3>
+                <p className="text-muted-foreground mb-4">
+                  Based on your assessment, we've generated {userInsights.length} personalized insights and recommendations.
+                </p>
+                <Link href={`/insights-report/${authUser?.id}`}>
+                  <Button data-testid="button-view-insights-report">
+                    View My Insights Report
+                  </Button>
+                </Link>
+              </CardContent>
+            </Card>
+          </div>
+        )}
       </div>
     </div>
   );
