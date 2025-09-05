@@ -79,6 +79,11 @@ export default function Home() {
     enabled: !!authUser?.id,
   });
 
+  const { data: userInsights = [], isLoading: insightsLoading } = useQuery<any[]>({
+    queryKey: ["/api/insights", authUser?.id],
+    enabled: !!authUser?.id,
+  });
+
   const todaysLog = dailyLogs.find((log: DailyLog) => log.date === today);
 
   // Update form when today's log loads
@@ -259,6 +264,68 @@ export default function Home() {
             </CardContent>
           </Card>
         </div>
+
+        {/* Insights Section */}
+        {userInsights.length > 0 && (
+          <div className="mb-8">
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <h2 className="text-2xl font-bold text-gray-800">Your Personalized Insights</h2>
+                <p className="text-gray-600">Based on your wellness patterns and responses</p>
+              </div>
+              <Link href={`/insights-report/${authUser?.id}`}>
+                <Button variant="outline" className="flex items-center space-x-2" data-testid="button-learn-more">
+                  <span>Learn More</span>
+                  <span>→</span>
+                </Button>
+              </Link>
+            </div>
+            
+            <div className="grid md:grid-cols-3 gap-4">
+              {userInsights.slice(0, 3).map((insight: any, index: number) => (
+                <Card key={insight.id} className="shadow-sm hover:shadow-md transition-shadow">
+                  <CardContent className="p-4">
+                    <div className="flex items-center mb-3">
+                      <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
+                        <span className="text-blue-600">
+                          {insight.insightType === 'sleep' ? '💤' : 
+                           insight.insightType === 'digestion' ? '🌱' : 
+                           insight.insightType === 'energy' ? '⚡' : '💡'}
+                        </span>
+                      </div>
+                      <h3 className="font-semibold text-sm" data-testid={`text-insight-title-${index}`}>
+                        {insight.title}
+                      </h3>
+                    </div>
+                    <p className="text-xs text-muted-foreground" data-testid={`text-insight-description-${index}`}>
+                      {insight.description.length > 80 ? `${insight.description.substring(0, 80)}...` : insight.description}
+                    </p>
+                  </CardContent>
+                </Card>
+              ))}
+              
+              {userInsights.length > 3 && (
+                <Card className="shadow-sm border-dashed border-2 border-primary/30">
+                  <CardContent className="p-4 text-center">
+                    <div className="opacity-70">
+                      <div className="w-8 h-8 bg-primary/20 rounded-lg flex items-center justify-center mx-auto mb-3">
+                        <span className="text-lg">✨</span>
+                      </div>
+                      <p className="text-xs font-medium mb-1">{userInsights.length - 3} More Insights</p>
+                      <p className="text-xs text-muted-foreground">View your complete report</p>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+            </div>
+            
+            <div className="mt-4 p-3 bg-blue-50 rounded-lg">
+              <p className="text-sm text-blue-800">
+                💡 As you track more data, your insights become increasingly personalized and accurate
+              </p>
+            </div>
+          </div>
+        )}
 
         <div className="grid gap-8 lg:grid-cols-3">
           {/* Daily Tracking */}

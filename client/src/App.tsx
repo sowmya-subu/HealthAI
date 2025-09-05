@@ -16,6 +16,7 @@ import Challenges from "@/pages/challenges";
 import Communities from "@/pages/communities";
 import About from "@/pages/about";
 import NotFound from "@/pages/not-found";
+import DetailedInsights from "@/pages/detailed-insights";
 import { useAuth } from "@/hooks/useAuth";
 
 function Router() {
@@ -43,6 +44,7 @@ function Router() {
         <Route path="/communities" component={Communities} />
         <Route path="/intake" component={Intake} />
         <Route path="/insights/:userId" component={Insights} />
+        <Route path="/insights-report/:userId" component={DetailedInsights} />
         <Route path="/profile-onboarding" component={ProfileOnboarding} />
         <Route path="/about" component={About} />
         <Route component={NotFound} />
