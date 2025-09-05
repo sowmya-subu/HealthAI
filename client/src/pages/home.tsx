@@ -48,6 +48,8 @@ export default function Home() {
     meals: [] as any[],
   });
   const [showMealLog, setShowMealLog] = useState(false);
+  const [mealDescription, setMealDescription] = useState("");
+  const [mealFeeling, setMealFeeling] = useState("");
 
   const today = new Date().toISOString().split('T')[0];
 
@@ -173,11 +175,39 @@ export default function Home() {
   });
 
   const handleSaveLog = () => {
-    saveLogMutation.mutate(dailyData);
+    const logData = {
+      ...dailyData,
+      mealsLogged: dailyData.meals.map((meal: any) => `${meal.description} (${meal.feeling})`)
+    };
+    saveLogMutation.mutate(logData);
   };
 
   const handleCompleteHabit = (habitId: string) => {
     completeHabitMutation.mutate({ habitId });
+  };
+
+  const handleAddMeal = () => {
+    if (!mealDescription.trim() || !mealFeeling) return;
+    
+    const newMeal = {
+      description: mealDescription,
+      feeling: mealFeeling,
+      timestamp: new Date().toISOString()
+    };
+    
+    setDailyData(prev => ({
+      ...prev,
+      meals: [...prev.meals, newMeal]
+    }));
+    
+    setMealDescription("");
+    setMealFeeling("");
+    setShowMealLog(false);
+    
+    toast({
+      title: "Meal logged! 🍽️",
+      description: "Your meal has been added to today's log.",
+    });
   };
 
   // Calculate streak and stats
@@ -577,6 +607,8 @@ export default function Home() {
                         <Input
                           placeholder="e.g., Grilled chicken salad with quinoa and avocado"
                           className="w-full"
+                          value={mealDescription}
+                          onChange={(e) => setMealDescription(e.target.value)}
                           data-testid="input-meal-description"
                         />
                       </div>
@@ -593,7 +625,12 @@ export default function Home() {
                           ].map((feeling) => (
                             <button
                               key={feeling.value}
-                              className="p-2 rounded border hover:bg-muted text-center transition-all"
+                              onClick={() => setMealFeeling(feeling.value)}
+                              className={`p-2 rounded border text-center transition-all ${
+                                mealFeeling === feeling.value 
+                                  ? 'border-primary bg-primary/10 text-primary font-medium' 
+                                  : 'border-border hover:bg-muted'
+                              }`}
                               data-testid={`button-meal-feeling-${feeling.value}`}
                             >
                               <div className="text-lg">{feeling.emoji}</div>
@@ -613,6 +650,8 @@ export default function Home() {
                           Cancel
                         </Button>
                         <Button 
+                          onClick={handleAddMeal}
+                          disabled={!mealDescription.trim() || !mealFeeling}
                           className="flex-1 bg-orange-600 hover:bg-orange-700" 
                           data-testid="button-add-meal"
                         >

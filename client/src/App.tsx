@@ -8,7 +8,6 @@ import Landing from "@/pages/landing";
 import Login from "@/pages/login";
 import Intake from "@/pages/intake";
 import Insights from "@/pages/insights";
-import Dashboard from "@/pages/dashboard";
 import Home from "@/pages/home";
 import Profile from "@/pages/profile";
 import ProfileOnboarding from "@/pages/profile-onboarding";
@@ -38,8 +37,6 @@ function Router() {
     return (
       <Switch>
         <Route path="/" component={Home} />
-        <Route path="/home" component={Home} />
-        <Route path="/dashboard" component={Dashboard} />
         <Route path="/profile" component={Profile} />
         <Route path="/challenges" component={Challenges} />
         <Route path="/challenges/:challengeId" component={ChallengeDetail} />
