@@ -38,7 +38,7 @@ function Router() {
         <>
           <Route path="/" component={Home} />
           <Route path="/home" component={Home} />
-          <Route path="/dashboard" component={Home} />
+          <Route path="/dashboard" component={Dashboard} />
           <Route path="/profile" component={Profile} />
           <Route path="/challenges" component={Challenges} />
           <Route path="/communities" component={Communities} />

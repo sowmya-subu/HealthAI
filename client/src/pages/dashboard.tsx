@@ -1,381 +1,224 @@
 import { useState } from "react";
-import { useParams } from "wouter";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Slider } from "@/components/ui/slider";
+import { useQuery } from "@tanstack/react-query";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
-import { Textarea } from "@/components/ui/textarea";
-import { apiRequest } from "@/lib/queryClient";
-import { useToast } from "@/hooks/use-toast";
-import ProgressChart from "@/components/progress-chart";
+import { useAuth } from "@/hooks/useAuth";
+import { Link } from "wouter";
+import { 
+  Calendar, 
+  TrendingUp,
+  Target,
+  Users,
+  Sparkles,
+  ArrowRight,
+  Award
+} from "lucide-react";
+
+interface WeeklyProgress {
+  week: string;
+  completedDays: number;
+  totalDays: number;
+}
 
 export default function Dashboard() {
-  const { userId } = useParams<{ userId: string }>();
-  const [waterIntake, setWaterIntake] = useState(0);
-  const [selectedMood, setSelectedMood] = useState<string>("");
-  const [sleepHours, setSleepHours] = useState([7.5]);
-  const [gutHealth, setGutHealth] = useState<string>("");
-  const [mealText, setMealText] = useState("");
-  const queryClient = useQueryClient();
-  const { toast } = useToast();
+  const { user } = useAuth();
+  
+  // Mock data for dashboard overview
+  const weeklyProgress: WeeklyProgress[] = [
+    { week: "This week", completedDays: 4, totalDays: 7 },
+    { week: "Last week", completedDays: 6, totalDays: 7 },
+    { week: "2 weeks ago", completedDays: 5, totalDays: 7 },
+  ];
 
-  const today = new Date().toISOString().split('T')[0];
-
-  const { data: dailyLogs } = useQuery({
-    queryKey: ["/api/logs", userId],
-    enabled: !!userId,
+  const { data: userChallenges = [] } = useQuery<any[]>({
+    queryKey: ["/api/users", user?.id, "challenges"],
+    enabled: !!user?.id,
   });
 
-  const { data: habits } = useQuery({
-    queryKey: ["/api/habits", userId],
-    enabled: !!userId,
+  const { data: dailyLogs = [] } = useQuery<any[]>({
+    queryKey: ["/api/logs", user?.id],
+    enabled: !!user?.id,
   });
-
-  const { data: todayLog } = useQuery({
-    queryKey: ["/api/logs", userId, today],
-    enabled: !!userId,
-    queryFn: async () => {
-      const logs = await queryClient.getQueryData(["/api/logs", userId]) as any[];
-      return logs?.find((log: any) => log.date === today);
-    },
-  });
-
-  const logDataMutation = useMutation({
-    mutationFn: async (data: any) => {
-      const response = await apiRequest("POST", "/api/log", {
-        ...data,
-        userId,
-        date: today,
-      });
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/logs", userId] });
-      toast({
-        title: "Logged! 📝",
-        description: "Your daily data has been saved.",
-      });
-    },
-    onError: (error) => {
-      console.error("Log submission failed:", error);
-      toast({
-        title: "Couldn't save that",
-        description: "Please try again.",
-        variant: "destructive",
-      });
-    }
-  });
-
-  const completeHabitMutation = useMutation({
-    mutationFn: async (habitId: string) => {
-      const response = await apiRequest("POST", `/api/habits/${habitId}/complete`, {
-        userId,
-        date: today,
-      });
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/logs", userId] });
-      toast({
-        title: "Habit completed! 🎉",
-        description: "Great job staying consistent with your wellness journey.",
-      });
-    },
-  });
-
-  const handleLogData = (field: string, value: any) => {
-    logDataMutation.mutate({ [field]: value });
-  };
-
-  const addMeal = () => {
-    if (mealText.trim()) {
-      const existingMeals = todayLog?.mealsLogged || [];
-      const updatedMeals = [...existingMeals, mealText.trim()];
-      logDataMutation.mutate({ mealsLogged: updatedMeals });
-      setMealText("");
-    }
-  };
-
-  const streakDays = calculateStreak(Array.isArray(dailyLogs) ? dailyLogs : []);
-  const currentHabit = Array.isArray(habits) ? habits[0] : null;
 
   return (
-    <div className="min-h-screen bg-background py-8">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-gradient-to-br from-background to-secondary/20 py-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-foreground mb-2" data-testid="text-dashboard-title">
-            Your Wellness Dashboard
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-foreground mb-2">
+            Dashboard Overview
           </h1>
-          <p className="text-muted-foreground">Track your daily habits and watch your progress unfold</p>
+          <p className="text-muted-foreground">
+            Your wellness progress and activity summary
+          </p>
         </div>
 
+        {/* Quick Stats Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+          <Card className="shadow-md">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-muted-foreground">Total Logs</p>
+                  <p className="text-2xl font-bold text-foreground">{dailyLogs.length}</p>
+                </div>
+                <Calendar className="h-8 w-8 text-primary" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="shadow-md">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-muted-foreground">Active Challenges</p>
+                  <p className="text-2xl font-bold text-foreground">{userChallenges.length}</p>
+                </div>
+                <Target className="h-8 w-8 text-primary" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="shadow-md">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-muted-foreground">Streak Days</p>
+                  <p className="text-2xl font-bold text-foreground">
+                    {dailyLogs.length > 0 ? Math.min(dailyLogs.length, 7) : 0}
+                  </p>
+                </div>
+                <TrendingUp className="h-8 w-8 text-primary" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="shadow-md">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-muted-foreground">XP Earned</p>
+                  <p className="text-2xl font-bold text-foreground">
+                    {dailyLogs.reduce((sum: number, log: any) => sum + (log.xpEarned || 0), 0)}
+                  </p>
+                </div>
+                <Sparkles className="h-8 w-8 text-primary" />
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Main Content Grid */}
         <div className="grid lg:grid-cols-3 gap-8">
-          {/* Left Column - Today's Tracking */}
-          <div className="lg:col-span-2 space-y-6">
-            {/* Date and Streak */}
-            <Card className="shadow-md">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-xl font-semibold">Today's Check-in</h2>
-                  <div className="flex items-center space-x-2">
-                    <span className="text-2xl">🔥</span>
-                    <span className="font-semibold text-primary" data-testid="text-streak">
-                      {streakDays} day streak!
-                    </span>
-                  </div>
-                </div>
-                <p className="text-muted-foreground">
-                  {new Date().toLocaleDateString('en-US', { 
-                    weekday: 'long', 
-                    year: 'numeric', 
-                    month: 'long', 
-                    day: 'numeric' 
-                  })}
-                </p>
-              </CardContent>
-            </Card>
-
-            {/* Quick Tracking Cards */}
-            <div className="grid md:grid-cols-2 gap-4">
-              {/* Food Tracking */}
-              <Card className="shadow-md">
-                <CardContent className="p-6">
-                  <div className="flex items-center mb-4">
-                    <span className="text-2xl mr-3">🍽️</span>
-                    <h3 className="text-lg font-semibold">Food & Meals</h3>
-                  </div>
-                  <div className="space-y-3">
-                    {todayLog?.mealsLogged?.map((meal: string, index: number) => (
-                      <div key={index} className="flex items-center justify-between p-3 bg-green-50 rounded-lg">
-                        <span className="text-sm" data-testid={`text-meal-${index}`}>{meal}</span>
-                        <span className="text-green-600">✓</span>
+          {/* Weekly Progress */}
+          <div className="lg:col-span-2">
+            <Card className="shadow-lg">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <TrendingUp className="h-5 w-5 text-primary" />
+                  Weekly Progress Overview
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-6">
+                  {weeklyProgress.map((week, index) => (
+                    <div key={index} className="space-y-2">
+                      <div className="flex justify-between text-sm">
+                        <span className="font-medium">{week.week}</span>
+                        <span className="text-muted-foreground">
+                          {week.completedDays}/{week.totalDays} days
+                        </span>
                       </div>
-                    ))}
-                    <div className="flex gap-2">
-                      <Textarea
-                        value={mealText}
-                        onChange={(e) => setMealText(e.target.value)}
-                        placeholder="Describe your meal..."
-                        className="flex-1"
-                        rows={2}
-                        data-testid="input-meal"
+                      <Progress 
+                        value={(week.completedDays / week.totalDays) * 100} 
+                        className="h-2"
                       />
-                      <Button 
-                        onClick={addMeal}
-                        disabled={!mealText.trim() || logDataMutation.isPending}
-                        data-testid="button-add-meal"
-                      >
-                        Add
-                      </Button>
                     </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Water Intake */}
-              <Card className="shadow-md">
-                <CardContent className="p-6">
-                  <div className="flex items-center mb-4">
-                    <span className="text-2xl mr-3">💧</span>
-                    <h3 className="text-lg font-semibold">Water Intake</h3>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-3xl font-bold text-primary mb-2" data-testid="text-water-count">
-                      {todayLog?.waterIntake || waterIntake} / 8
-                    </div>
-                    <p className="text-sm text-muted-foreground mb-4">glasses today</p>
-                    <div className="flex space-x-2 justify-center">
-                      <Button
-                        size="sm"
-                        className="w-8 h-8 rounded-full"
-                        onClick={() => {
-                          const newCount = Math.min((todayLog?.waterIntake || waterIntake) + 1, 12);
-                          setWaterIntake(newCount);
-                          handleLogData("waterIntake", newCount);
-                        }}
-                        data-testid="button-water-plus"
-                      >
-                        +
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="w-8 h-8 rounded-full"
-                        onClick={() => {
-                          const newCount = Math.max((todayLog?.waterIntake || waterIntake) - 1, 0);
-                          setWaterIntake(newCount);
-                          handleLogData("waterIntake", newCount);
-                        }}
-                        data-testid="button-water-minus"
-                      >
-                        -
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Mood Tracking */}
-              <Card className="shadow-md">
-                <CardContent className="p-6">
-                  <div className="flex items-center mb-4">
-                    <span className="text-2xl mr-3">😊</span>
-                    <h3 className="text-lg font-semibold">How are you feeling?</h3>
-                  </div>
-                  <div className="flex justify-between">
-                    {["😫", "😔", "😐", "😊", "🤩"].map((emoji, index) => (
-                      <Button
-                        key={emoji}
-                        variant={selectedMood === emoji ? "default" : "ghost"}
-                        className="text-3xl p-2 h-auto"
-                        onClick={() => {
-                          setSelectedMood(emoji);
-                          handleLogData("mood", emoji);
-                        }}
-                        data-testid={`button-mood-${index}`}
-                      >
-                        {emoji}
-                      </Button>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Sleep Tracking */}
-              <Card className="shadow-md">
-                <CardContent className="p-6">
-                  <div className="flex items-center mb-4">
-                    <span className="text-2xl mr-3">😴</span>
-                    <h3 className="text-lg font-semibold">Sleep Hours</h3>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-3xl font-bold text-primary mb-2" data-testid="text-sleep-hours">
-                      {sleepHours[0]}
-                    </div>
-                    <p className="text-sm text-muted-foreground mb-4">hours last night</p>
-                    <Slider
-                      value={sleepHours}
-                      onValueChange={(value) => {
-                        setSleepHours(value);
-                        handleLogData("sleepHours", value[0].toString());
-                      }}
-                      min={0}
-                      max={12}
-                      step={0.5}
-                      className="w-full"
-                      data-testid="slider-sleep"
-                    />
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-
-            {/* Gut Health Check */}
-            <Card className="shadow-md">
-              <CardContent className="p-6">
-                <div className="flex items-center mb-4">
-                  <span className="text-2xl mr-3">🌱</span>
-                  <h3 className="text-lg font-semibold">How's your tummy feeling today?</h3>
-                </div>
-                <div className="flex justify-between gap-2">
-                  {[
-                    { emoji: "🤢", label: "Bloated", value: "bloated" },
-                    { emoji: "😕", label: "Irregular", value: "irregular" },
-                    { emoji: "😊", label: "Good", value: "good" },
-                    { emoji: "🤗", label: "Great", value: "great" }
-                  ].map((option, index) => (
-                    <Button
-                      key={option.value}
-                      variant={gutHealth === option.value ? "default" : "outline"}
-                      className="flex-1 p-4 h-auto flex-col"
-                      onClick={() => {
-                        setGutHealth(option.value);
-                        handleLogData("gutHealth", option.value);
-                      }}
-                      data-testid={`button-gut-health-${index}`}
-                    >
-                      <div className="text-2xl mb-1">{option.emoji}</div>
-                      <div className="text-sm">{option.label}</div>
-                    </Button>
                   ))}
+                </div>
+                
+                <div className="mt-6 pt-6 border-t">
+                  <Link href="/home">
+                    <div className="flex items-center justify-between p-4 bg-primary/5 rounded-lg hover:bg-primary/10 transition-colors cursor-pointer">
+                      <div>
+                        <p className="font-medium text-foreground">Log Today's Progress</p>
+                        <p className="text-sm text-muted-foreground">Track your daily wellness habits</p>
+                      </div>
+                      <ArrowRight className="h-5 w-5 text-primary" />
+                    </div>
+                  </Link>
                 </div>
               </CardContent>
             </Card>
           </div>
 
-          {/* Right Column - Progress & Insights */}
+          {/* Side Panel */}
           <div className="space-y-6">
-            {/* Today's Habit */}
-            {currentHabit && (
-              <Card className="shadow-md">
-                <CardContent className="p-6">
-                  <h3 className="text-lg font-semibold mb-4">Today's Habit</h3>
-                  <div className="bg-primary/5 p-4 rounded-lg">
-                    <div className="flex items-center mb-3">
-                      <span className="text-2xl mr-3">
-                        {currentHabit.habitType === 'morning_hydration' ? '🥛' :
-                         currentHabit.habitType === 'mindful_eating' ? '🍽️' :
-                         currentHabit.habitType === 'evening_routine' ? '🌙' :
-                         currentHabit.habitType === 'movement_break' ? '🚶‍♀️' : '🌿'}
-                      </span>
-                      <span className="font-medium" data-testid="text-current-habit-title">
-                        {currentHabit.title}
-                      </span>
-                    </div>
-                    <p className="text-sm text-muted-foreground mb-4" data-testid="text-current-habit-description">
-                      {currentHabit.description}
-                    </p>
-                    <Button
-                      className="w-full"
-                      onClick={() => completeHabitMutation.mutate(currentHabit.id)}
-                      disabled={todayLog?.habitCompleted || completeHabitMutation.isPending}
-                      data-testid="button-complete-habit"
-                    >
-                      {todayLog?.habitCompleted ? "Completed ✓" : "Mark Complete ✓"}
-                    </Button>
+            {/* Active Challenges */}
+            <Card className="shadow-lg">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Award className="h-5 w-5 text-primary" />
+                  Active Challenges
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {userChallenges.length > 0 ? (
+                  <div className="space-y-4">
+                    {userChallenges.slice(0, 2).map((challenge: any, index: number) => (
+                      <div key={challenge.id || index} className="p-4 border rounded-lg">
+                        <h4 className="font-medium mb-2">{challenge.title}</h4>
+                        <div className="space-y-2">
+                          <div className="flex justify-between text-sm">
+                            <span>Progress</span>
+                            <span>{challenge.progress || 0}%</span>
+                          </div>
+                          <Progress value={challenge.progress || 0} className="h-2" />
+                        </div>
+                      </div>
+                    ))}
+                    <Link href="/challenges">
+                      <div className="text-center p-3 border border-dashed rounded-lg hover:bg-muted transition-colors cursor-pointer">
+                        <p className="text-sm text-primary font-medium">View All Challenges</p>
+                      </div>
+                    </Link>
                   </div>
-                </CardContent>
-              </Card>
-            )}
-
-            {/* Progress Chart */}
-            <Card className="shadow-md">
-              <CardContent className="p-6">
-                <h3 className="text-lg font-semibold mb-4">Your Progress</h3>
-                <ProgressChart logs={Array.isArray(dailyLogs) ? dailyLogs : []} />
+                ) : (
+                  <div className="text-center py-6">
+                    <Target className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
+                    <p className="text-muted-foreground mb-4">No active challenges yet</p>
+                    <Link href="/challenges">
+                      <div className="inline-flex items-center px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors cursor-pointer">
+                        Join a Challenge
+                      </div>
+                    </Link>
+                  </div>
+                )}
               </CardContent>
             </Card>
 
-            {/* Encouragement Message */}
-            <div className="bg-gradient-to-r from-primary/10 to-accent/10 p-6 rounded-xl">
-              <div className="text-center">
-                <span className="text-3xl mb-3 block">🌟</span>
-                <h4 className="font-semibold mb-2" data-testid="text-encouragement-title">
-                  You're doing great!
-                </h4>
-                <p className="text-sm text-muted-foreground" data-testid="text-encouragement-message">
-                  {streakDays > 0 
-                    ? `${streakDays} days of consistent tracking. Your gut will thank you for this mindful approach to wellness.`
-                    : "Welcome to your wellness journey! Every small step counts toward better health."
-                  }
-                </p>
-              </div>
-            </div>
-
-            {/* Quick Insights */}
-            <Card className="shadow-md">
-              <CardContent className="p-6">
-                <h3 className="text-lg font-semibold mb-4">This Week's Insights</h3>
-                <div className="space-y-3">
-                  {generateWeeklyInsights(Array.isArray(dailyLogs) ? dailyLogs : []).map((insight, index) => (
-                    <div key={index} className={`p-3 rounded-lg ${insight.color}`}>
-                      <p className="text-sm" data-testid={`text-weekly-insight-${index}`}>
-                        {insight.message}
-                      </p>
-                    </div>
-                  ))}
+            {/* Community Quick Access */}
+            <Card className="shadow-lg">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Users className="h-5 w-5 text-primary" />
+                  Community
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div className="text-center py-4">
+                    <Users className="h-10 w-10 text-muted-foreground mx-auto mb-2" />
+                    <p className="text-sm text-muted-foreground mb-3">
+                      Connect with others on their wellness journey
+                    </p>
+                    <Link href="/communities">
+                      <div className="inline-flex items-center px-4 py-2 bg-secondary text-secondary-foreground rounded-lg hover:bg-secondary/80 transition-colors cursor-pointer">
+                        Join Community
+                      </div>
+                    </Link>
+                  </div>
                 </div>
               </CardContent>
             </Card>
@@ -384,56 +227,4 @@ export default function Dashboard() {
       </div>
     </div>
   );
-}
-
-function calculateStreak(logs: any[]): number {
-  if (!logs.length) return 0;
-  
-  const sortedLogs = logs.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-  let streak = 0;
-  const today = new Date();
-  
-  for (let i = 0; i < sortedLogs.length; i++) {
-    const logDate = new Date(sortedLogs[i].date);
-    const daysDiff = Math.floor((today.getTime() - logDate.getTime()) / (1000 * 60 * 60 * 24));
-    
-    if (daysDiff === streak) {
-      streak++;
-    } else {
-      break;
-    }
-  }
-  
-  return streak;
-}
-
-function generateWeeklyInsights(logs: any[]) {
-  const insights = [];
-  
-  if (logs.length >= 3) {
-    const avgWater = logs.reduce((sum, log) => sum + (log.waterIntake || 0), 0) / logs.length;
-    if (avgWater > 6) {
-      insights.push({
-        message: "💧 Your hydration has been excellent this week!",
-        color: "bg-blue-50 text-blue-800"
-      });
-    }
-    
-    const goodMoodDays = logs.filter(log => ["😊", "🤩"].includes(log.mood)).length;
-    if (goodMoodDays >= logs.length * 0.7) {
-      insights.push({
-        message: "😊 You're having more positive days this week!",
-        color: "bg-green-50 text-green-800"
-      });
-    }
-  }
-  
-  if (insights.length === 0) {
-    insights.push({
-      message: "🌱 Keep logging to unlock personalized insights!",
-      color: "bg-gray-50 text-gray-800"
-    });
-  }
-  
-  return insights;
 }

@@ -6,6 +6,7 @@ import { Progress } from "@/components/ui/progress";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
 import ChatBubble from "@/components/chat-bubble";
 
 const questions = [
@@ -143,6 +144,7 @@ export default function Intake() {
   const [chatHistory, setChatHistory] = useState<Array<{type: 'coach' | 'user', message: string}>>([]);
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const { isAuthenticated, user } = useAuth();
   const [showLoginPrompt, setShowLoginPrompt] = useState(false);
 
   const submitIntakeMutation = useMutation({
@@ -151,12 +153,22 @@ export default function Intake() {
       return response.json();
     },
     onSuccess: (data) => {
-      setResponses(prev => ({ ...prev, userId: data.userId }));
-      setCurrentStep(questions.length); // Show login prompt
-      setChatHistory(prev => [...prev, { 
-        type: 'coach', 
-        message: "Perfect! 🎉 Your personalized wellness insights are ready! Creating an account will let you save your progress, track habits, join challenges, and connect with our wellness community. Would you like to create an account to unlock these features?"
-      }]);
+      toast({
+        title: "Assessment Complete! 🎉",
+        description: "Your personalized insights are ready.",
+      });
+      // If already authenticated, go straight to insights
+      if (isAuthenticated) {
+        setLocation(`/insights/${data.userId}`);
+      } else {
+        // Show login prompt for non-authenticated users
+        setResponses(prev => ({ ...prev, userId: data.userId }));
+        setCurrentStep(questions.length);
+        setChatHistory(prev => [...prev, { 
+          type: 'coach', 
+          message: "Perfect! 🎉 Your personalized wellness insights are ready! Creating an account will let you save your progress, track habits, join challenges, and connect with our wellness community. Would you like to create an account to unlock these features?"
+        }]);
+      }
     },
     onError: (error) => {
       console.error("Intake submission failed:", error);
@@ -168,15 +180,14 @@ export default function Intake() {
     }
   });
 
-  const currentQuestion = questions[currentStep];
-  const progress = ((currentStep + 1) / questions.length) * 100;
+  // Use filtered questions and adjusted progress
 
   const handleResponse = (value: string, displayText: string) => {
     // Add user response to chat history
     setChatHistory(prev => [...prev, { type: 'user', message: displayText }]);
     
     // Store response
-    const newResponses = { ...responses, [currentQuestion.id]: value };
+    const newResponses = { ...responses, [adjustedCurrentQuestion.id]: value };
     setResponses(newResponses);
 
     // Reset selected options for next question
@@ -184,12 +195,15 @@ export default function Intake() {
 
     // Move to next question or submit
     setTimeout(() => {
-      if (currentStep < questions.length - 1) {
+      if (currentStep < filteredQuestions.length - 1) {
         setCurrentStep(currentStep + 1);
-        setChatHistory(prev => [...prev, { type: 'coach', message: questions[currentStep + 1].message }]);
+        setChatHistory(prev => [...prev, { type: 'coach', message: filteredQuestions[currentStep + 1].message }]);
       } else {
-        // Submit intake
-        submitIntakeMutation.mutate(newResponses);
+        // Submit intake - add email if authenticated
+        const finalResponses = isAuthenticated 
+          ? { ...newResponses, email: user?.email || 'authenticated@user.com' }
+          : newResponses;
+        submitIntakeMutation.mutate(finalResponses);
       }
     }, 1000);
   };
@@ -206,7 +220,7 @@ export default function Intake() {
     if (selectedOptions.length === 0) return;
     
     // Create display text for selected options
-    const selectedTexts = currentQuestion.options
+    const selectedTexts = adjustedCurrentQuestion.options
       ?.filter(opt => selectedOptions.includes(opt.value))
       .map(opt => opt.text) || [];
     
@@ -215,7 +229,7 @@ export default function Intake() {
       : selectedTexts[0] || '';
 
     // Store multi-choice response as array
-    const newResponses = { ...responses, [currentQuestion.id]: selectedOptions };
+    const newResponses = { ...responses, [adjustedCurrentQuestion.id]: selectedOptions };
     
     // Add user response to chat history
     setChatHistory(prev => [...prev, { type: 'user', message: displayText }]);
@@ -226,12 +240,15 @@ export default function Intake() {
 
     // Move to next question or submit
     setTimeout(() => {
-      if (currentStep < questions.length - 1) {
+      if (currentStep < filteredQuestions.length - 1) {
         setCurrentStep(currentStep + 1);
-        setChatHistory(prev => [...prev, { type: 'coach', message: questions[currentStep + 1].message }]);
+        setChatHistory(prev => [...prev, { type: 'coach', message: filteredQuestions[currentStep + 1].message }]);
       } else {
-        // Submit intake
-        submitIntakeMutation.mutate(newResponses);
+        // Submit intake - add email if authenticated
+        const finalResponses = isAuthenticated 
+          ? { ...newResponses, email: user?.email || 'authenticated@user.com' }
+          : newResponses;
+        submitIntakeMutation.mutate(finalResponses);
       }
     }, 1000);
   };
@@ -240,12 +257,20 @@ export default function Intake() {
     handleResponse(email, `My email is ${email}`);
   };
 
+  // Filter out email question if user is authenticated
+  const filteredQuestions = isAuthenticated 
+    ? questions.filter(q => q.id !== 'email')
+    : questions;
+
+  const adjustedCurrentQuestion = filteredQuestions[currentStep];
+  const adjustedProgress = ((currentStep + 1) / filteredQuestions.length) * 100;
+
   // Initialize first question
   useEffect(() => {
-    if (chatHistory.length === 0 && currentQuestion) {
-      setChatHistory([{ type: 'coach', message: currentQuestion.message }]);
+    if (chatHistory.length === 0 && adjustedCurrentQuestion) {
+      setChatHistory([{ type: 'coach', message: adjustedCurrentQuestion.message }]);
     }
-  }, [currentQuestion, chatHistory.length]);
+  }, [adjustedCurrentQuestion, chatHistory.length]);
 
   // Reset selected options when question changes
   useEffect(() => {
@@ -260,10 +285,10 @@ export default function Intake() {
             {/* Progress Indicator */}
             <div className="mb-8">
               <div className="flex items-center justify-between text-sm text-muted-foreground mb-2">
-                <span>Step {currentStep + 1} of {questions.length}</span>
-                <span>{Math.round(progress)}% complete</span>
+                <span>Step {currentStep + 1} of {filteredQuestions.length}</span>
+                <span>{Math.round(adjustedProgress)}% complete</span>
               </div>
-              <Progress value={progress} className="h-2" data-testid="progress-intake" />
+              <Progress value={adjustedProgress} className="h-2" data-testid="progress-intake" />
             </div>
 
             {/* Chat Container */}
@@ -278,12 +303,12 @@ export default function Intake() {
             </div>
 
             {/* Response Options */}
-            {currentQuestion && !currentQuestion.isEmailInput && (
+            {adjustedCurrentQuestion && !adjustedCurrentQuestion.isEmailInput && (
               <div className="space-y-3" data-testid="response-options">
-                {currentQuestion.multiChoice ? (
+                {adjustedCurrentQuestion.multiChoice ? (
                   /* Multi-choice options with checkboxes */
                   <>
-                    {currentQuestion.options?.map((option, index) => (
+                    {adjustedCurrentQuestion.options?.map((option, index) => (
                       <div
                         key={index}
                         className={`p-4 border rounded-lg cursor-pointer transition-colors ${
@@ -319,7 +344,7 @@ export default function Intake() {
                   </>
                 ) : (
                   /* Single-choice options */
-                  currentQuestion.options?.map((option, index) => (
+                  adjustedCurrentQuestion.options?.map((option, index) => (
                     <Button
                       key={index}
                       variant="outline"
@@ -336,7 +361,7 @@ export default function Intake() {
             )}
 
             {/* Email Input */}
-            {currentQuestion?.isEmailInput && (
+            {adjustedCurrentQuestion?.isEmailInput && (
               <EmailInput 
                 onSubmit={handleEmailSubmit} 
                 isLoading={submitIntakeMutation.isPending}
