@@ -51,7 +51,8 @@ export default function Login() {
           title: "Welcome back!",
           description: "You've successfully logged in",
         });
-        setLocation("/");
+        // Force page reload to update auth state
+        window.location.href = "/";
       } else {
         const error = await response.text();
         toast({
@@ -104,7 +105,8 @@ export default function Login() {
           title: "Welcome to CoreAyur!",
           description: "Your account has been created successfully",
         });
-        setLocation("/");
+        // Force page reload to update auth state
+        window.location.href = "/";
       } else {
         const error = await response.text();
         toast({

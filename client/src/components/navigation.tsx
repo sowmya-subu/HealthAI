@@ -86,6 +86,13 @@ export default function Navigation() {
                 >
                   Get Started
                 </Link>
+                <Link 
+                  href="/about" 
+                  className={`transition-colors ${location === '/about' ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+                  data-testid="nav-about"
+                >
+                  About
+                </Link>
                 <Link href="/login">
                   <Button 
                     className="bg-green-600 hover:bg-green-700"
