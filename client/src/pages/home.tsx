@@ -319,26 +319,44 @@ export default function Home() {
                   <Badge variant="outline">{today}</Badge>
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid gap-3 md:grid-cols-5">
-                  <div className="text-center">
-                    <div className="text-blue-500 text-2xl mb-1">💧</div>
-                    <div className="text-xs text-muted-foreground mb-2">Water</div>
+              <CardContent className="space-y-6">
+                {/* Water Intake */}
+                <div className="flex items-center justify-between p-4 border rounded-lg">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-10 h-10 bg-blue-50 rounded-full flex items-center justify-center">
+                      <span className="text-xl">💧</span>
+                    </div>
+                    <div>
+                      <h3 className="font-medium">Water Intake</h3>
+                      <p className="text-sm text-muted-foreground">How many glasses today?</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center space-x-2">
                     <Input
                       type="number"
                       min="0"
                       max="20"
                       value={dailyData.waterIntake}
                       onChange={(e) => setDailyData(prev => ({ ...prev, waterIntake: parseInt(e.target.value) || 0 }))}
-                      className="text-center text-sm h-8"
-                      placeholder="8"
+                      className="w-16 text-center"
                       data-testid="input-water-intake"
                     />
+                    <span className="text-sm text-muted-foreground">glasses</span>
                   </div>
+                </div>
 
-                  <div className="text-center">
-                    <div className="text-purple-500 text-2xl mb-1">😴</div>
-                    <div className="text-xs text-muted-foreground mb-2">Sleep</div>
+                {/* Sleep */}
+                <div className="flex items-center justify-between p-4 border rounded-lg">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-10 h-10 bg-purple-50 rounded-full flex items-center justify-center">
+                      <span className="text-xl">😴</span>
+                    </div>
+                    <div>
+                      <h3 className="font-medium">Sleep</h3>
+                      <p className="text-sm text-muted-foreground">Hours you slept last night</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center space-x-2">
                     <Input
                       type="number"
                       step="0.5"
@@ -346,127 +364,91 @@ export default function Home() {
                       max="24"
                       value={dailyData.sleepHours}
                       onChange={(e) => setDailyData(prev => ({ ...prev, sleepHours: e.target.value }))}
-                      className="text-center text-sm h-8"
-                      placeholder="7.5"
+                      className="w-16 text-center"
+                      placeholder="8"
                       data-testid="input-sleep-hours"
                     />
-                  </div>
-
-                  <div className="text-center">
-                    <div className="text-pink-500 text-2xl mb-1">💝</div>
-                    <div className="text-xs text-muted-foreground mb-2">Mood</div>
-                    <div className="flex gap-1 justify-center">
-                      {[
-                        { value: '😊', label: 'Great' },
-                        { value: '🙂', label: 'Good' },
-                        { value: '😐', label: 'Okay' },
-                        { value: '😔', label: 'Low' }
-                      ].map((mood) => (
-                        <button
-                          key={mood.value}
-                          type="button"
-                          onClick={() => setDailyData(prev => ({ ...prev, mood: mood.value }))}
-                          className={`w-7 h-7 text-lg rounded border transition-all ${
-                            dailyData.mood === mood.value 
-                              ? 'border-primary bg-primary/10 scale-110' 
-                              : 'border-border hover:bg-muted'
-                          }`}
-                          title={mood.label}
-                          data-testid={`button-mood-${mood.value}`}
-                        >
-                          {mood.value}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="text-center">
-                    <div className="text-green-500 text-2xl mb-1">🌿</div>
-                    <div className="text-xs text-muted-foreground mb-2">Digestion</div>
-                    <div className="flex gap-1 justify-center">
-                      {[
-                        { value: 'great', emoji: '🎉', label: 'Great' },
-                        { value: 'good', emoji: '✅', label: 'Good' },
-                        { value: 'okay', emoji: '😐', label: 'Okay' },
-                        { value: 'bloated', emoji: '🎈', label: 'Bloated' }
-                      ].map((status) => (
-                        <button
-                          key={status.value}
-                          type="button"
-                          onClick={() => setDailyData(prev => ({ ...prev, gutHealth: status.value }))}
-                          className={`w-7 h-7 text-sm rounded border transition-all ${
-                            dailyData.gutHealth === status.value 
-                              ? 'border-primary bg-primary/10 scale-110' 
-                              : 'border-border hover:bg-muted'
-                          }`}
-                          title={status.label}
-                          data-testid={`button-gut-health-${status.value}`}
-                        >
-                          {status.emoji}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="text-center">
-                    <div className="text-orange-500 text-2xl mb-1">🍽️</div>
-                    <div className="text-xs text-muted-foreground mb-2">Meal</div>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="h-8 text-xs px-2"
-                      onClick={() => setShowMealLog(!showMealLog)}
-                      data-testid="button-log-meal"
-                    >
-                      {dailyData.meals && dailyData.meals.length > 0 ? dailyData.meals.length : '+'}
-                    </Button>
+                    <span className="text-sm text-muted-foreground">hours</span>
                   </div>
                 </div>
 
-                {/* Meal Logging Modal */}
-                {showMealLog && (
-                  <div className="mt-4 p-4 border rounded-lg bg-muted/30">
-                    <div className="flex items-center justify-between mb-3">
-                      <h4 className="font-medium">Log Today's Meals</h4>
-                      <Button 
-                        variant="ghost" 
-                        size="sm" 
-                        onClick={() => setShowMealLog(false)}
-                        data-testid="button-close-meal-log"
-                      >
-                        ×
-                      </Button>
+                {/* Mood */}
+                <div className="p-4 border rounded-lg">
+                  <div className="flex items-center space-x-3 mb-3">
+                    <div className="w-10 h-10 bg-pink-50 rounded-full flex items-center justify-center">
+                      <span className="text-xl">💝</span>
                     </div>
-                    <div className="space-y-2">
-                      <Input
-                        placeholder="What did you eat? (e.g., Grilled chicken salad with quinoa)"
-                        className="text-sm"
-                        data-testid="input-meal-description"
-                      />
-                      <div className="flex gap-2 text-xs">
-                        <span>How do you feel after eating?</span>
-                        {['Energized ⚡', 'Good ✅', 'Neutral 😐', 'Bloated 🎈', 'Tired 😴'].map((feeling) => (
-                          <button
-                            key={feeling}
-                            className="px-2 py-1 rounded border hover:bg-muted text-xs"
-                            data-testid={`button-meal-feeling-${feeling.split(' ')[0].toLowerCase()}`}
-                          >
-                            {feeling}
-                          </button>
-                        ))}
-                      </div>
-                      <Button size="sm" className="w-full" data-testid="button-add-meal">
-                        Add Meal
-                      </Button>
+                    <div>
+                      <h3 className="font-medium">How are you feeling?</h3>
+                      <p className="text-sm text-muted-foreground">Your overall mood today</p>
                     </div>
                   </div>
-                )}
+                  <div className="grid grid-cols-4 gap-2">
+                    {[
+                      { value: '😊', label: 'Great' },
+                      { value: '🙂', label: 'Good' },
+                      { value: '😐', label: 'Okay' },
+                      { value: '😔', label: 'Low' }
+                    ].map((mood) => (
+                      <button
+                        key={mood.value}
+                        type="button"
+                        onClick={() => setDailyData(prev => ({ ...prev, mood: mood.value }))}
+                        className={`p-3 rounded-lg border text-center transition-all ${
+                          dailyData.mood === mood.value 
+                            ? 'border-primary bg-primary/10 text-primary font-medium' 
+                            : 'border-border hover:bg-muted'
+                        }`}
+                        data-testid={`button-mood-${mood.value}`}
+                      >
+                        <div className="text-2xl mb-1">{mood.value}</div>
+                        <div className="text-xs">{mood.label}</div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Digestion */}
+                <div className="p-4 border rounded-lg">
+                  <div className="flex items-center space-x-3 mb-3">
+                    <div className="w-10 h-10 bg-green-50 rounded-full flex items-center justify-center">
+                      <span className="text-xl">🌿</span>
+                    </div>
+                    <div>
+                      <h3 className="font-medium">How is your digestion?</h3>
+                      <p className="text-sm text-muted-foreground">How your stomach feels today</p>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-4 gap-2">
+                    {[
+                      { value: 'great', emoji: '🎉', label: 'Great' },
+                      { value: 'good', emoji: '✅', label: 'Good' },
+                      { value: 'okay', emoji: '😐', label: 'Okay' },
+                      { value: 'bloated', emoji: '🎈', label: 'Bloated' }
+                    ].map((status) => (
+                      <button
+                        key={status.value}
+                        type="button"
+                        onClick={() => setDailyData(prev => ({ ...prev, gutHealth: status.value }))}
+                        className={`p-3 rounded-lg border text-center transition-all ${
+                          dailyData.gutHealth === status.value 
+                            ? 'border-primary bg-primary/10 text-primary font-medium' 
+                            : 'border-border hover:bg-muted'
+                        }`}
+                        data-testid={`button-gut-health-${status.value}`}
+                      >
+                        <div className="text-2xl mb-1">{status.emoji}</div>
+                        <div className="text-xs">{status.label}</div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
 
                 <div className="pt-2">
                   <Button 
                     onClick={handleSaveLog}
                     disabled={saveLogMutation.isPending}
-                    className="w-full bg-green-600 hover:bg-green-700 h-8 text-sm"
+                    className="w-full bg-green-600 hover:bg-green-700"
                     data-testid="button-save-daily-log"
                   >
                     {saveLogMutation.isPending ? "Saving..." : "Save Check-In"}
@@ -561,6 +543,94 @@ export default function Home() {
                       </Button>
                     </Link>
                   </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Meal Logging Section */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <span className="text-xl">🍽️</span>
+                  <span>Today's Meals</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {dailyData.meals && dailyData.meals.length > 0 ? (
+                  <div className="space-y-3">
+                    {dailyData.meals.map((meal: any, index: number) => (
+                      <div key={index} className="p-3 border rounded-lg bg-muted/30">
+                        <p className="font-medium">{meal.description}</p>
+                        <p className="text-sm text-muted-foreground">Feeling: {meal.feeling}</p>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-muted-foreground text-center py-4">No meals logged today</p>
+                )}
+                
+                {showMealLog ? (
+                  <div className="p-4 border rounded-lg bg-muted/30">
+                    <div className="space-y-4">
+                      <div>
+                        <label className="text-sm font-medium mb-2 block">What did you eat?</label>
+                        <Input
+                          placeholder="e.g., Grilled chicken salad with quinoa and avocado"
+                          className="w-full"
+                          data-testid="input-meal-description"
+                        />
+                      </div>
+                      
+                      <div>
+                        <label className="text-sm font-medium mb-2 block">How do you feel after eating?</label>
+                        <div className="grid grid-cols-5 gap-2">
+                          {[
+                            { value: 'energized', emoji: '⚡', label: 'Energized' },
+                            { value: 'good', emoji: '✅', label: 'Good' },
+                            { value: 'neutral', emoji: '😐', label: 'Neutral' },
+                            { value: 'bloated', emoji: '🎈', label: 'Bloated' },
+                            { value: 'tired', emoji: '😴', label: 'Tired' }
+                          ].map((feeling) => (
+                            <button
+                              key={feeling.value}
+                              className="p-2 rounded border hover:bg-muted text-center transition-all"
+                              data-testid={`button-meal-feeling-${feeling.value}`}
+                            >
+                              <div className="text-lg">{feeling.emoji}</div>
+                              <div className="text-xs">{feeling.label}</div>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      
+                      <div className="flex space-x-2">
+                        <Button 
+                          variant="outline" 
+                          onClick={() => setShowMealLog(false)}
+                          className="flex-1"
+                          data-testid="button-cancel-meal"
+                        >
+                          Cancel
+                        </Button>
+                        <Button 
+                          className="flex-1 bg-orange-600 hover:bg-orange-700" 
+                          data-testid="button-add-meal"
+                        >
+                          Add Meal
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <Button 
+                    onClick={() => setShowMealLog(true)}
+                    variant="outline"
+                    className="w-full"
+                    data-testid="button-log-meal"
+                  >
+                    <span className="mr-2">🍽️</span>
+                    Log a Meal
+                  </Button>
                 )}
               </CardContent>
             </Card>
