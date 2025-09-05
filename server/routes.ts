@@ -591,6 +591,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Community Posts endpoints (alternative path)
+  app.post("/api/community/posts", async (req, res) => {
+    try {
+      const postData = {
+        userId: req.body.userId,
+        type: req.body.postType || 'general',
+        content: req.body.content,
+        visibility: req.body.privacyLevel || 'public',
+        metadata: JSON.stringify({})
+      };
+      const post = await storage.createPost(postData);
+      res.json(post);
+    } catch (error) {
+      console.error("Create community post error:", error);
+      res.status(400).json({ error: "Invalid post data" });
+    }
+  });
+
+  app.get("/api/community/posts", async (req, res) => {
+    try {
+      const posts = await storage.getAllPosts();
+      res.json(posts);
+    } catch (error) {
+      console.error("Get community posts error:", error);
+      res.status(500).json({ error: "Failed to retrieve posts" });
+    }
+  });
+
   app.get("/api/users/:userId/feed", async (req, res) => {
     try {
       const { userId } = req.params;
@@ -627,6 +655,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(postReaction);
     } catch (error) {
       console.error("Add reaction error:", error);
+      res.status(400).json({ error: "Failed to add reaction" });
+    }
+  });
+
+  app.post("/api/community/posts/:postId/react", async (req, res) => {
+    try {
+      const { postId } = req.params;
+      const { userId, reaction } = req.body;
+      
+      const postReaction = await storage.addReaction({
+        postId,
+        userId,
+        reaction
+      });
+      
+      res.json(postReaction);
+    } catch (error) {
+      console.error("Add community reaction error:", error);
       res.status(400).json({ error: "Failed to add reaction" });
     }
   });

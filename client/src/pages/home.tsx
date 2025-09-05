@@ -259,16 +259,48 @@ export default function Home() {
 
           <Card className="shadow-md border-l-4 border-l-orange-500">
             <CardContent className="pt-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-muted-foreground">Active Challenges</p>
-                  <p className="text-3xl font-bold text-orange-600">{userChallenges.length}</p>
-                  <p className="text-xs text-muted-foreground">joined</p>
+              {userChallenges.length > 0 ? (
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-medium text-muted-foreground">Active Challenge</p>
+                      <p className="text-lg font-bold text-orange-600">{userChallenges[0]?.challenge?.title}</p>
+                      <p className="text-xs text-muted-foreground">{userChallenges[0]?.challenge?.description}</p>
+                    </div>
+                    <div className="w-12 h-12 bg-orange-50 rounded-lg flex items-center justify-center">
+                      <Target className="h-6 w-6 text-orange-500" />
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <div className="flex justify-between text-sm">
+                      <span>Progress</span>
+                      <span>{userChallenges[0]?.progress || 0}%</span>
+                    </div>
+                    <Progress value={userChallenges[0]?.progress || 0} className="h-2" />
+                    <div className="text-xs text-muted-foreground">
+                      Day {userChallenges[0]?.currentDay || 1} of {userChallenges[0]?.challenge?.durationDays || 10}
+                    </div>
+                  </div>
+                  
+                  <Link href={`/challenges/${userChallenges[0]?.challenge?.id}`}>
+                    <Button variant="outline" size="sm" className="w-full" data-testid="button-view-challenge-details">
+                      View Challenge Details
+                    </Button>
+                  </Link>
                 </div>
-                <div className="w-12 h-12 bg-orange-50 rounded-lg flex items-center justify-center">
-                  <Target className="h-6 w-6 text-orange-500" />
+              ) : (
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-muted-foreground">Active Challenges</p>
+                    <p className="text-3xl font-bold text-orange-600">0</p>
+                    <p className="text-xs text-muted-foreground">joined</p>
+                  </div>
+                  <div className="w-12 h-12 bg-orange-50 rounded-lg flex items-center justify-center">
+                    <Target className="h-6 w-6 text-orange-500" />
+                  </div>
                 </div>
-              </div>
+              )}
             </CardContent>
           </Card>
         </div>

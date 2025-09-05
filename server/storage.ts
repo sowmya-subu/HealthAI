@@ -92,6 +92,7 @@ export interface IStorage {
   getGroupPosts(groupId: string): Promise<CommunityPost[]>;
   getUserPosts(userId: string): Promise<CommunityPost[]>;
   getFeedPosts(userId: string): Promise<CommunityPost[]>; // Posts visible to user based on their groups
+  getAllPosts(): Promise<CommunityPost[]>; // Get all public posts
   addReaction(reaction: InsertPostReaction): Promise<PostReaction>;
   removeReaction(postId: string, userId: string): Promise<boolean>;
   getPostReactions(postId: string): Promise<PostReaction[]>;
@@ -626,6 +627,13 @@ export class MemStorage implements IStorage {
       post.visibility === "public" || 
       (post.groupId && userGroupIds.includes(post.groupId))
     );
+  }
+
+  async getAllPosts(): Promise<CommunityPost[]> {
+    // Return all public posts sorted by creation date (newest first)
+    return Array.from(this.communityPosts.values())
+      .filter(post => post.visibility === "public")
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   }
 
   async addReaction(reaction: InsertPostReaction): Promise<PostReaction> {
