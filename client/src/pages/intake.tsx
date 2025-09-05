@@ -292,7 +292,7 @@ export default function Intake() {
             </div>
 
             {/* Chat Container */}
-            <div className="space-y-4 mb-8 min-h-[400px]" data-testid="chat-container">
+            <div className="space-y-4 mb-4 min-h-[200px]" data-testid="chat-container">
               {chatHistory.map((message, index) => (
                 <ChatBubble 
                   key={index} 
@@ -304,7 +304,7 @@ export default function Intake() {
 
             {/* Response Options */}
             {adjustedCurrentQuestion && !adjustedCurrentQuestion.isEmailInput && (
-              <div className="space-y-3" data-testid="response-options">
+              <div className="space-y-2" data-testid="response-options">
                 {adjustedCurrentQuestion.multiChoice ? (
                   /* Multi-choice options with checkboxes */
                   <>
