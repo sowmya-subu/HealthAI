@@ -106,7 +106,7 @@ export default function DetailedInsights() {
           <Link href="/home">
             <Button variant="ghost" className="mb-4" data-testid="button-back-home">
               <ArrowLeft className="h-4 w-4 mr-2" />
-              Back to Dashboard
+              Back to Home
             </Button>
           </Link>
           <h1 className="text-3xl font-bold text-foreground mb-2" data-testid="text-insights-report-title">

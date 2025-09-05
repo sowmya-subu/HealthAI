@@ -50,6 +50,7 @@ export default function Home() {
   const [showMealLog, setShowMealLog] = useState(false);
   const [mealDescription, setMealDescription] = useState("");
   const [mealFeeling, setMealFeeling] = useState("");
+  const [mealType, setMealType] = useState("");
 
   const today = new Date().toISOString().split('T')[0];
 
@@ -187,9 +188,10 @@ export default function Home() {
   };
 
   const handleAddMeal = () => {
-    if (!mealDescription.trim() || !mealFeeling) return;
+    if (!mealDescription.trim() || !mealFeeling || !mealType) return;
     
     const newMeal = {
+      type: mealType,
       description: mealDescription,
       feeling: mealFeeling,
       timestamp: new Date().toISOString()
@@ -202,11 +204,12 @@ export default function Home() {
     
     setMealDescription("");
     setMealFeeling("");
+    setMealType("");
     setShowMealLog(false);
     
     toast({
       title: "Meal logged! 🍽️",
-      description: "Your meal has been added to today's log.",
+      description: `Your ${mealType} has been added to today's log.`,
     });
   };
 
@@ -590,6 +593,10 @@ export default function Home() {
                   <div className="space-y-3">
                     {dailyData.meals.map((meal: any, index: number) => (
                       <div key={index} className="p-3 border rounded-lg bg-muted/30">
+                        <div className="flex items-center space-x-2 mb-1">
+                          <span className="capitalize font-medium text-primary">{meal.type}</span>
+                          <span className="text-sm text-muted-foreground">{new Date(meal.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                        </div>
                         <p className="font-medium">{meal.description}</p>
                         <p className="text-sm text-muted-foreground">Feeling: {meal.feeling}</p>
                       </div>
@@ -603,6 +610,29 @@ export default function Home() {
                   <div className="p-4 border rounded-lg bg-muted/30">
                     <div className="space-y-4">
                       <div>
+                        <label className="text-sm font-medium mb-2 block">Meal type</label>
+                        <div className="grid grid-cols-4 gap-2 mb-4">
+                          {[
+                            { value: 'breakfast', emoji: '🌅', label: 'Breakfast' },
+                            { value: 'lunch', emoji: '🌞', label: 'Lunch' },
+                            { value: 'dinner', emoji: '🌙', label: 'Dinner' },
+                            { value: 'snack', emoji: '🍿', label: 'Snack' }
+                          ].map((type) => (
+                            <button
+                              key={type.value}
+                              onClick={() => setMealType(type.value)}
+                              className={`p-2 rounded border text-center transition-all ${
+                                mealType === type.value 
+                                  ? 'border-primary bg-primary/10 text-primary font-medium' 
+                                  : 'border-border hover:bg-muted'
+                              }`}
+                              data-testid={`button-meal-type-${type.value}`}
+                            >
+                              <div className="text-lg">{type.emoji}</div>
+                              <div className="text-xs">{type.label}</div>
+                            </button>
+                          ))}
+                        </div>
                         <label className="text-sm font-medium mb-2 block">What did you eat?</label>
                         <Input
                           placeholder="e.g., Grilled chicken salad with quinoa and avocado"
@@ -651,7 +681,7 @@ export default function Home() {
                         </Button>
                         <Button 
                           onClick={handleAddMeal}
-                          disabled={!mealDescription.trim() || !mealFeeling}
+                          disabled={!mealDescription.trim() || !mealFeeling || !mealType}
                           className="flex-1 bg-orange-600 hover:bg-orange-700" 
                           data-testid="button-add-meal"
                         >

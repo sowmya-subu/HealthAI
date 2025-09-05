@@ -28,13 +28,6 @@ export default function Navigation() {
                   Home
                 </Link>
                 <Link 
-                  href="/dashboard" 
-                  className={`transition-colors ${location === '/dashboard' ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
-                  data-testid="nav-dashboard"
-                >
-                  Dashboard
-                </Link>
-                <Link 
                   href="/challenges" 
                   className={`transition-colors ${location === '/challenges' ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
                   data-testid="nav-challenges"

@@ -39,7 +39,7 @@ export default function ProfileOnboarding() {
         title: "Profile created! 🎉",
         description: "Welcome to the CoreAyur community. Let's explore together!",
       });
-      setLocation(`/dashboard/${userId}`);
+      setLocation("/");
     },
     onError: (error) => {
       toast({
