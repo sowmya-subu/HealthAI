@@ -129,11 +129,6 @@ const questions = [
       { text: "Intermittent fasting practice ⏰", value: "intermittent_fasting" },
       { text: "Nut allergies or sensitivities 🥜", value: "nut_allergies" }
     ]
-  },
-  {
-    id: "email",
-    message: "Perfect! Now I have everything I need to create your personalized Ayurvedic wellness plan. I'll need your email address to send you gentle reminders and track your progress.",
-    isEmailInput: true
   }
 ];
 
@@ -243,9 +238,6 @@ export default function Intake() {
     }, 1000);
   };
 
-  const handleEmailSubmit = (email: string) => {
-    handleResponse(email, `My email is ${email}`);
-  };
 
   // Filter out email question if user is authenticated
   const filteredQuestions = isAuthenticated 
@@ -293,7 +285,7 @@ export default function Intake() {
             </div>
 
             {/* Response Options */}
-            {adjustedCurrentQuestion && !adjustedCurrentQuestion.isEmailInput && (
+            {adjustedCurrentQuestion && (
               <div className="space-y-2" data-testid="response-options">
                 {adjustedCurrentQuestion.multiChoice ? (
                   /* Multi-choice options with checkboxes */
@@ -350,13 +342,6 @@ export default function Intake() {
               </div>
             )}
 
-            {/* Email Input */}
-            {adjustedCurrentQuestion?.isEmailInput && (
-              <EmailInput 
-                onSubmit={handleEmailSubmit} 
-                isLoading={submitIntakeMutation.isPending}
-              />
-            )}
 
           </CardContent>
         </Card>

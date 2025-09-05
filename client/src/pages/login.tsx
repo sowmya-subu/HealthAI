@@ -11,6 +11,11 @@ import { Link } from "wouter";
 export default function Login() {
   const { toast } = useToast();
   const [, setLocation] = useLocation();
+  
+  // Get assessment user ID from URL params
+  const urlParams = new URLSearchParams(window.location.search);
+  const assessmentUserId = urlParams.get('assessmentUserId');
+  
   const [loginData, setLoginData] = useState({
     email: "",
     password: ""
@@ -43,7 +48,10 @@ export default function Login() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(loginData),
+        body: JSON.stringify({
+          ...loginData,
+          assessmentUserId
+        }),
       });
 
       if (response.ok) {
@@ -96,7 +104,8 @@ export default function Login() {
         body: JSON.stringify({
           email: signupData.email,
           password: signupData.password,
-          firstName: signupData.firstName
+          firstName: signupData.firstName,
+          assessmentUserId
         }),
       });
 

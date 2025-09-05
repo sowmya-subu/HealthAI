@@ -25,13 +25,14 @@ export const isAuthenticated = (req: Request, res: Response, next: NextFunction)
 };
 
 // Login function
-export async function loginUser(email: string, password: string): Promise<{ success: boolean; user?: any; message?: string }> {
+export async function loginUser(email: string, password: string, assessmentUserId?: string): Promise<{ success: boolean; user?: any; message?: string }> {
   if (!email || !password) {
     return { success: false, message: "Email and password are required" };
   }
 
   // Check if user exists
   let user = await storage.getUserByEmail(email);
+  let isNewUser = false;
   
   if (!user) {
     // Create new user with this email/password combination
@@ -41,6 +42,7 @@ export async function loginUser(email: string, password: string): Promise<{ succ
         password,
         firstName: email.split('@')[0], // Use email prefix as first name
       });
+      isNewUser = true;
     } catch (error) {
       return { success: false, message: "Failed to create user account" };
     }
@@ -48,5 +50,39 @@ export async function loginUser(email: string, password: string): Promise<{ succ
     return { success: false, message: "Invalid email or password" };
   }
 
+  // If this is a new user and we have an assessment userId, transfer the data
+  if (isNewUser && assessmentUserId && user) {
+    try {
+      await transferAssessmentData(assessmentUserId, user.id);
+    } catch (error) {
+      console.error("Failed to transfer assessment data:", error);
+      // Don't fail login if transfer fails, but log it
+    }
+  }
+
   return { success: true, user };
+}
+
+// Transfer insights and habits from assessment userId to authenticated user
+async function transferAssessmentData(fromUserId: string, toUserId: string): Promise<void> {
+  // Transfer insights
+  const insights = await storage.getInsightsByUserId(fromUserId);
+  for (const insight of insights) {
+    await storage.createInsight({
+      ...insight,
+      userId: toUserId,
+    });
+  }
+
+  // Transfer habits
+  const habits = await storage.getUserHabitsByUserId(fromUserId);
+  for (const habit of habits) {
+    await storage.createUserHabit({
+      ...habit,
+      userId: toUserId,
+    });
+  }
+
+  // Clean up old data (optional - could keep for debugging)
+  // Note: We don't have delete methods in storage yet, so skip for now
 }

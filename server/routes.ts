@@ -26,8 +26,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Auth routes
   app.post('/api/auth/login', async (req, res) => {
     try {
-      const { email, password } = req.body;
-      const result = await loginUser(email, password);
+      const { email, password, assessmentUserId } = req.body;
+      const result = await loginUser(email, password, assessmentUserId);
       
       if (result.success && result.user) {
         (req.session as any).userId = result.user.id;
@@ -191,6 +191,57 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Complete habit error:", error);
       res.status(400).json({ error: "Failed to complete habit" });
+    }
+  });
+
+  // Get habit recommendations for user (requires assessment userId in query)
+  app.get("/api/habit-recommendations", async (req, res) => {
+    try {
+      const { assessmentUserId } = req.query;
+      
+      if (!assessmentUserId) {
+        return res.status(400).json({ error: "Assessment user ID required" });
+      }
+
+      // Get assessment data to generate recommendations
+      const intakeResponses = await storage.getIntakeResponsesByUserId(assessmentUserId as string);
+      
+      if (!intakeResponses || intakeResponses.length === 0) {
+        return res.status(404).json({ error: "Assessment data not found" });
+      }
+
+      const intakeResponse = intakeResponses[0]; // Use the first response
+      const recommendations = await generateHabitRecommendations(assessmentUserId as string, intakeResponse);
+      res.json(recommendations);
+    } catch (error) {
+      console.error("Get habit recommendations error:", error);
+      res.status(500).json({ error: "Failed to generate habit recommendations" });
+    }
+  });
+
+  // Add selected habit to user's tracking list (requires authentication)
+  app.post("/api/habits/add", async (req, res) => {
+    try {
+      // Check authentication
+      if (!req.session || !(req.session as any).userId) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+      
+      const userId = (req.session as any).userId;
+      const { habitType, title, description } = req.body;
+
+      const habit = await storage.createUserHabit({
+        userId,
+        habitType,
+        title,
+        description,
+        isActive: true
+      });
+
+      res.json(habit);
+    } catch (error) {
+      console.error("Add habit error:", error);
+      res.status(500).json({ error: "Failed to add habit" });
     }
   });
 
@@ -765,6 +816,104 @@ async function generateRecommendedHabit(userId: string, responses: any) {
   });
 
   return habit;
+}
+
+// Generate multiple habit recommendations for user selection
+async function generateHabitRecommendations(userId: string, responses: any) {
+  const doshaProfile = determineDoshaProfile(responses);
+  const digestiveFire = responses.digestiveFire || [];
+  const eliminationPatterns = responses.eliminationPatterns || [];
+  const bodyConstitution = responses.bodyConstitution || [];
+  const sleepIssues = responses.sleepQuality || [];
+  
+  const recommendations = [];
+
+  // Morning hydration habit (always recommended)
+  recommendations.push({
+    habitType: "morning_hydration",
+    title: "Ayurvedic Morning Ritual",
+    description: "Start each day with warm water and lemon to kindle your digestive fire",
+    priority: 3,
+    icon: "🥛"
+  });
+
+  // Digestive support based on elimination patterns
+  if (eliminationPatterns.includes("constipated") || eliminationPatterns.includes("irregular_timing")) {
+    let description = "Drink warm water with a pinch of rock salt and lemon first thing in the morning, followed by gentle abdominal massage";
+    if (doshaProfile.primary === 'pitta') {
+      description = "Start with room temperature water and fresh lime, followed by 5 minutes of gentle breathing";
+    } else if (doshaProfile.primary === 'kapha') {
+      description = "Begin with warm ginger water and light movement to stimulate digestion";
+    }
+    
+    recommendations.push({
+      habitType: "digestive_support",
+      title: "Daily Digestive Support",
+      description,
+      priority: 5,
+      icon: "🌱"
+    });
+  }
+
+  // Agni kindling for weak appetite
+  if (digestiveFire.includes("weak_appetite") || digestiveFire.includes("variable_appetite")) {
+    recommendations.push({
+      habitType: "agni_kindling",
+      title: "Kindle Your Digestive Fire",
+      description: "Eat a small piece of fresh ginger with rock salt 15 minutes before your main meal",
+      priority: 4,
+      icon: "🔥"
+    });
+  }
+
+  // Evening routine for sleep issues
+  if (sleepIssues.includes("trouble_falling_asleep") || sleepIssues.includes("frequent_waking")) {
+    let description = "Self-massage your feet with warm sesame oil before bed to calm the nervous system";
+    if (doshaProfile.primary === 'pitta') {
+      description = "Apply cooling coconut oil to your temples and practice gentle breathing for 10 minutes";
+    } else if (doshaProfile.primary === 'kapha') {
+      description = "Drink warm turmeric milk and practice gratitude journaling before sleep";
+    }
+    
+    recommendations.push({
+      habitType: "evening_routine",
+      title: "Ayurvedic Evening Ritual",
+      description,
+      priority: 4,
+      icon: "🌙"
+    });
+  }
+
+  // Constitutional habits
+  if (bodyConstitution.includes("cold_sensitive") || doshaProfile.primary === 'vata') {
+    recommendations.push({
+      habitType: "warming_practice",
+      title: "Daily Warming Practice",
+      description: "Start each day with 5 minutes of gentle movement and warm spiced tea (ginger, cinnamon, cardamom)",
+      priority: 3,
+      icon: "🌿"
+    });
+  } else if (bodyConstitution.includes("heat_sensitive") || doshaProfile.primary === 'pitta') {
+    recommendations.push({
+      habitType: "cooling_practice",
+      title: "Daily Cooling Practice",
+      description: "Practice cooling breathing and enjoy coconut water or fresh mint tea in the morning",
+      priority: 3,
+      icon: "❄️"
+    });
+  }
+
+  // Mindful eating (always beneficial)
+  recommendations.push({
+    habitType: "mindful_eating",
+    title: "Mindful Eating Practice",
+    description: "Eat your main meal in silence, chewing each bite 20 times to improve digestion",
+    priority: 2,
+    icon: "🍽️"
+  });
+
+  // Sort by priority (highest first) and return top 4
+  return recommendations.sort((a, b) => b.priority - a.priority).slice(0, 4);
 }
 
 // Helper function to award badges on challenge completion

@@ -185,6 +185,10 @@ export class MemStorage implements IStorage {
     return Array.from(this.intakeResponses.values()).find(response => response.email === email);
   }
 
+  async getIntakeResponsesByUserId(userId: string): Promise<IntakeResponse[]> {
+    return Array.from(this.intakeResponses.values()).filter(response => response.userId === userId);
+  }
+
   // Daily log operations
   async createDailyLog(insertLog: InsertDailyLog): Promise<DailyLog> {
     const id = randomUUID();
