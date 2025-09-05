@@ -189,11 +189,11 @@ export default function Communities() {
           <div className="flex items-start justify-between">
             <div className="flex items-center space-x-3">
               <div className="w-10 h-10 rounded-full bg-gradient-to-br from-green-400 to-blue-500 flex items-center justify-center text-white font-semibold">
-                {post.userName.slice(0, 2).toUpperCase()}
+                {(post.userName || 'U').slice(0, 2).toUpperCase()}
               </div>
               <div>
                 <div className="flex items-center space-x-2">
-                  <h4 className="font-semibold text-gray-800">{post.userName}</h4>
+                  <h4 className="font-semibold text-gray-800">{post.userName || 'Anonymous'}</h4>
                   <div className={`p-1 rounded-full ${getPostTypeColor(post.postType)} text-white`}>
                     <PostTypeIcon className="h-3 w-3" />
                   </div>

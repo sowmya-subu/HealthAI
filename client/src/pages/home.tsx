@@ -283,7 +283,7 @@ export default function Home() {
                     </div>
                   </div>
                   
-                  <Link href={`/challenges/${userChallenges[0]?.challenge?.id}`}>
+                  <Link href={`/challenges/${userChallenges[0]?.challengeId || userChallenges[0]?.challenge?.id}`}>
                     <Button variant="outline" size="sm" className="w-full" data-testid="button-view-challenge-details">
                       View Challenge Details
                     </Button>
@@ -389,120 +389,110 @@ export default function Home() {
               <CardHeader>
                 <CardTitle className="flex items-center space-x-2">
                   <Calendar className="h-5 w-5" />
-                  <span>Today's Wellness Check-In</span>
+                  <span>Quick Check-In</span>
                   <Badge variant="outline">{today}</Badge>
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="grid gap-4 md:grid-cols-2">
-                  <div>
-                    <Label htmlFor="waterIntake" className="flex items-center space-x-2">
-                      <Droplets className="h-4 w-4 text-blue-500" />
-                      <span>Water Intake (glasses)</span>
-                    </Label>
+              <CardContent className="space-y-4">
+                <div className="grid gap-3 md:grid-cols-4">
+                  <div className="text-center">
+                    <div className="text-blue-500 text-2xl mb-1">💧</div>
+                    <div className="text-xs text-muted-foreground mb-2">Water</div>
                     <Input
-                      id="waterIntake"
                       type="number"
                       min="0"
                       max="20"
                       value={dailyData.waterIntake}
                       onChange={(e) => setDailyData(prev => ({ ...prev, waterIntake: parseInt(e.target.value) || 0 }))}
-                      className="mt-1"
+                      className="text-center text-sm h-8"
+                      placeholder="8"
                       data-testid="input-water-intake"
                     />
                   </div>
 
-                  <div>
-                    <Label htmlFor="sleepHours" className="flex items-center space-x-2">
-                      <Moon className="h-4 w-4 text-purple-500" />
-                      <span>Sleep (hours)</span>
-                    </Label>
+                  <div className="text-center">
+                    <div className="text-purple-500 text-2xl mb-1">😴</div>
+                    <div className="text-xs text-muted-foreground mb-2">Sleep</div>
                     <Input
-                      id="sleepHours"
                       type="number"
                       step="0.5"
                       min="0"
                       max="24"
                       value={dailyData.sleepHours}
                       onChange={(e) => setDailyData(prev => ({ ...prev, sleepHours: e.target.value }))}
-                      className="mt-1"
+                      className="text-center text-sm h-8"
                       placeholder="7.5"
                       data-testid="input-sleep-hours"
                     />
                   </div>
 
-                  <div>
-                    <Label className="flex items-center space-x-2 mb-3">
-                      <Heart className="h-4 w-4 text-pink-500" />
-                      <span>How are you feeling?</span>
-                    </Label>
-                    <div className="grid grid-cols-3 gap-2">
+                  <div className="text-center">
+                    <div className="text-pink-500 text-2xl mb-1">💝</div>
+                    <div className="text-xs text-muted-foreground mb-2">Mood</div>
+                    <div className="flex gap-1 justify-center">
                       {[
                         { value: '😊', label: 'Great' },
                         { value: '🙂', label: 'Good' },
                         { value: '😐', label: 'Okay' },
-                        { value: '😔', label: 'Low' },
-                        { value: '😰', label: 'Stressed' }
+                        { value: '😔', label: 'Low' }
                       ].map((mood) => (
                         <button
                           key={mood.value}
                           type="button"
                           onClick={() => setDailyData(prev => ({ ...prev, mood: mood.value }))}
-                          className={`p-2 rounded-lg border text-sm transition-all ${
+                          className={`w-7 h-7 text-lg rounded border transition-all ${
                             dailyData.mood === mood.value 
-                              ? 'border-primary bg-primary/10 text-primary' 
+                              ? 'border-primary bg-primary/10 scale-110' 
                               : 'border-border hover:bg-muted'
                           }`}
+                          title={mood.label}
                           data-testid={`button-mood-${mood.value}`}
                         >
-                          <div className="text-lg mb-1">{mood.value}</div>
-                          <div className="text-xs">{mood.label}</div>
+                          {mood.value}
                         </button>
                       ))}
                     </div>
                   </div>
 
-                  <div className="md:col-span-2">
-                    <Label className="flex items-center space-x-2 mb-3">
-                      <span>🌿</span>
-                      <span>How is your digestion today?</span>
-                    </Label>
-                    <div className="grid grid-cols-3 gap-2">
+                  <div className="text-center">
+                    <div className="text-green-500 text-2xl mb-1">🌿</div>
+                    <div className="text-xs text-muted-foreground mb-2">Digestion</div>
+                    <div className="flex gap-1 justify-center">
                       {[
                         { value: 'great', emoji: '🎉', label: 'Great' },
                         { value: 'good', emoji: '✅', label: 'Good' },
                         { value: 'okay', emoji: '😐', label: 'Okay' },
-                        { value: 'bloated', emoji: '🎈', label: 'Bloated' },
-                        { value: 'irregular', emoji: '⚠️', label: 'Irregular' }
+                        { value: 'bloated', emoji: '🎈', label: 'Bloated' }
                       ].map((status) => (
                         <button
                           key={status.value}
                           type="button"
                           onClick={() => setDailyData(prev => ({ ...prev, gutHealth: status.value }))}
-                          className={`p-2 rounded-lg border text-sm transition-all ${
+                          className={`w-7 h-7 text-sm rounded border transition-all ${
                             dailyData.gutHealth === status.value 
-                              ? 'border-primary bg-primary/10 text-primary' 
+                              ? 'border-primary bg-primary/10 scale-110' 
                               : 'border-border hover:bg-muted'
                           }`}
+                          title={status.label}
                           data-testid={`button-gut-health-${status.value}`}
                         >
-                          <div className="text-lg mb-1">{status.emoji}</div>
-                          <div className="text-xs">{status.label}</div>
+                          {status.emoji}
                         </button>
                       ))}
                     </div>
                   </div>
                 </div>
 
-                <Button 
-                  onClick={handleSaveLog}
-                  disabled={saveLogMutation.isPending}
-                  className="w-full bg-green-600 hover:bg-green-700"
-                  data-testid="button-save-daily-log"
-                >
-                  <Plus className="mr-2 h-4 w-4" />
-                  {saveLogMutation.isPending ? "Saving..." : "Save Daily Update"}
-                </Button>
+                <div className="pt-2">
+                  <Button 
+                    onClick={handleSaveLog}
+                    disabled={saveLogMutation.isPending}
+                    className="w-full bg-green-600 hover:bg-green-700 h-8 text-sm"
+                    data-testid="button-save-daily-log"
+                  >
+                    {saveLogMutation.isPending ? "Saving..." : "Save Check-In"}
+                  </Button>
+                </div>
               </CardContent>
             </Card>
 

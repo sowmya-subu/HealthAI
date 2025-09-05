@@ -631,9 +631,20 @@ export class MemStorage implements IStorage {
 
   async getAllPosts(): Promise<CommunityPost[]> {
     // Return all public posts sorted by creation date (newest first)
-    return Array.from(this.communityPosts.values())
+    const posts = Array.from(this.communityPosts.values())
       .filter(post => post.visibility === "public")
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    
+    // Add userName to each post
+    const postsWithUserNames = await Promise.all(posts.map(async (post) => {
+      const user = post.userId ? await this.getUser(post.userId) : null;
+      return {
+        ...post,
+        userName: user ? (user.firstName || user.email?.split('@')[0] || 'Anonymous') : 'Anonymous'
+      };
+    }));
+    
+    return postsWithUserNames;
   }
 
   async addReaction(reaction: InsertPostReaction): Promise<PostReaction> {
