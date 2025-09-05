@@ -55,12 +55,18 @@ export default function Login() {
       });
 
       if (response.ok) {
+        const result = await response.json();
         toast({
           title: "Welcome back!",
           description: "You've successfully logged in",
         });
-        // Force page reload to update auth state
-        window.location.href = "/home";
+        
+        // If user has assessment data, redirect to insights detail page
+        if (result.hasAssessmentData) {
+          window.location.href = `/insights-report/${result.id}`;
+        } else {
+          window.location.href = "/home";
+        }
       } else {
         const error = await response.text();
         toast({

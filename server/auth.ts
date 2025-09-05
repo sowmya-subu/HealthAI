@@ -50,8 +50,8 @@ export async function loginUser(email: string, password: string, assessmentUserI
     return { success: false, message: "Invalid email or password" };
   }
 
-  // If this is a new user and we have an assessment userId, transfer the data
-  if (isNewUser && assessmentUserId && user) {
+  // If we have an assessment userId, transfer the data (for both new and existing users)
+  if (assessmentUserId && user) {
     try {
       await transferAssessmentData(assessmentUserId, user.id);
     } catch (error) {

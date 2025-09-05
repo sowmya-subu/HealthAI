@@ -335,7 +335,7 @@ function HabitRecommendations({
           <div className="text-center">
             <Link href="/home">
               <Button variant="outline" size="lg" data-testid="button-go-home">
-                Continue to Dashboard
+                Continue to Daily Tracking
               </Button>
             </Link>
           </div>
