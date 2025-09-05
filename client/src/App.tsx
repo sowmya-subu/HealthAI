@@ -55,7 +55,7 @@ function Router() {
           <Route path="/intake" component={Intake} />
           <Route path="/insights/:userId" component={Insights} />
           <Route path="/about" component={About} />
-          <Route component={Landing} />
+          <Route component={NotFound} />
         </>
       )}
     </Switch>
