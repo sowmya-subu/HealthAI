@@ -27,16 +27,17 @@ export default function Landing() {
                   Start Your Wellness Journey
                 </Button>
               </Link>
-              <Button 
-                variant="outline"
-                size="lg" 
-                onClick={() => window.location.href = '/api/login'}
-                className="px-8 py-4 text-lg font-medium shadow-lg hover:shadow-xl transform hover:-translate-y-1 duration-200"
-                data-testid="button-login"
-              >
-                <LogIn className="h-5 w-5 mr-2" />
-                Log In to Dashboard
-              </Button>
+              <Link href="/login">
+                <Button 
+                  variant="outline"
+                  size="lg" 
+                  className="px-8 py-4 text-lg font-medium shadow-lg hover:shadow-xl transform hover:-translate-y-1 duration-200"
+                  data-testid="button-login"
+                >
+                  <LogIn className="h-5 w-5 mr-2" />
+                  Log In to Dashboard
+                </Button>
+              </Link>
             </div>
           </div>
           

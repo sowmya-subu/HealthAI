@@ -36,12 +36,13 @@ function Router() {
       {isAuthenticated ? (
         <>
           <Route path="/" component={Home} />
+          <Route path="/home" component={Home} />
+          <Route path="/dashboard" component={Home} />
           <Route path="/profile" component={Profile} />
           <Route path="/challenges" component={Challenges} />
           <Route path="/communities" component={Communities} />
           <Route path="/intake" component={Intake} />
           <Route path="/insights/:userId" component={Insights} />
-          <Route path="/dashboard/:userId" component={Dashboard} />
           <Route path="/profile-onboarding" component={ProfileOnboarding} />
           <Route component={NotFound} />
         </>
@@ -51,7 +52,6 @@ function Router() {
           <Route path="/login" component={Login} />
           <Route path="/intake" component={Intake} />
           <Route path="/insights/:userId" component={Insights} />
-          <Route path="/dashboard/:userId" component={Dashboard} />
           <Route component={Landing} />
         </>
       )}
