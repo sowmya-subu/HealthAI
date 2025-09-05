@@ -113,6 +113,94 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get habit recommendations based on assessment
+  app.get("/api/habit-recommendations", async (req, res) => {
+    try {
+      const { assessmentUserId } = req.query;
+      
+      if (!assessmentUserId) {
+        return res.status(400).json({ error: "Assessment user ID required" });
+      }
+
+      // Get the intake response for this assessment user
+      const intakeResponse = await storage.getIntakeResponseByUserId(assessmentUserId as string);
+      if (!intakeResponse) {
+        return res.status(404).json({ error: "Assessment data not found" });
+      }
+
+      // Generate habit recommendations based on the assessment data
+      const recommendations = await generateHabitRecommendations(assessmentUserId as string, intakeResponse);
+      
+      res.json(recommendations);
+    } catch (error) {
+      console.error("Error fetching habit recommendations:", error);
+      res.status(500).json({ error: "Failed to fetch habit recommendations" });
+    }
+  });
+
+  // Transfer assessment data to authenticated user
+  app.post("/api/transfer-assessment", isAuthenticated, async (req, res) => {
+    try {
+      const { assessmentUserId } = req.body;
+      const userId = (req.user as any)?.claims?.sub;
+      
+      if (!assessmentUserId || !userId) {
+        return res.status(400).json({ error: "Missing required parameters" });
+      }
+
+      // Get assessment data
+      const intakeResponse = await storage.getIntakeResponseByUserId(assessmentUserId);
+      const insights = await storage.getInsightsByUserId(assessmentUserId);
+      const habits = await storage.getUserHabitsByUserId(assessmentUserId);
+
+      if (!intakeResponse) {
+        return res.status(404).json({ error: "Assessment data not found" });
+      }
+
+      // Transfer data to authenticated user
+      await storage.createIntakeResponse({
+        userId: userId,
+        email: intakeResponse.email,
+        sleepQuality: intakeResponse.sleepQuality,
+        energyLevel: intakeResponse.energyLevel,
+        digestionHealth: intakeResponse.digestionHealth,
+        eatingHabits: intakeResponse.eatingHabits,
+        bodyConstitution: intakeResponse.bodyConstitution,
+        digestiveFire: intakeResponse.digestiveFire,
+        eliminationPatterns: intakeResponse.eliminationPatterns,
+        foodReactions: intakeResponse.foodReactions,
+        dietaryRestrictions: intakeResponse.dietaryRestrictions
+      });
+
+      // Transfer insights
+      for (const insight of insights) {
+        await storage.createInsight({
+          userId: userId,
+          title: insight.title,
+          description: insight.description,
+          insightType: insight.insightType,
+          recommendation: insight.recommendation
+        });
+      }
+
+      // Transfer habits  
+      for (const habit of habits) {
+        await storage.createUserHabit({
+          userId: userId,
+          habitType: habit.habitType,
+          title: habit.title,
+          description: habit.description,
+          isActive: habit.isActive
+        });
+      }
+
+      res.json({ success: true, message: "Assessment data transferred successfully" });
+    } catch (error) {
+      console.error("Error transferring assessment data:", error);
+      res.status(500).json({ error: "Failed to transfer assessment data" });
+    }
+  });
+
   // Daily log submission
   app.post("/api/log", async (req, res) => {
     try {

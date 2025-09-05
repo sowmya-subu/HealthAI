@@ -40,6 +40,7 @@ export interface IStorage {
   // Intake operations
   createIntakeResponse(response: InsertIntakeResponse): Promise<IntakeResponse>;
   getIntakeResponseByEmail(email: string): Promise<IntakeResponse | undefined>;
+  getIntakeResponseByUserId(userId: string): Promise<IntakeResponse | undefined>;
 
   // Daily log operations
   createDailyLog(log: InsertDailyLog): Promise<DailyLog>;
@@ -187,6 +188,10 @@ export class MemStorage implements IStorage {
 
   async getIntakeResponsesByUserId(userId: string): Promise<IntakeResponse[]> {
     return Array.from(this.intakeResponses.values()).filter(response => response.userId === userId);
+  }
+
+  async getIntakeResponseByUserId(userId: string): Promise<IntakeResponse | undefined> {
+    return Array.from(this.intakeResponses.values()).find(response => response.userId === userId);
   }
 
   // Daily log operations

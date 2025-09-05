@@ -184,12 +184,12 @@ export default function Home() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-green-50 via-blue-50 to-purple-50 p-6">
-        <div className="mx-auto max-w-6xl">
+      <div className="min-h-screen bg-background">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-8">
           <div className="flex items-center justify-center h-64">
             <div className="text-center">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto"></div>
-              <p className="mt-4 text-gray-600">Loading your dashboard...</p>
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
+              <p className="mt-4 text-muted-foreground">Loading your dashboard...</p>
             </div>
           </div>
         </div>
@@ -198,68 +198,76 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 via-blue-50 to-purple-50 p-6" data-testid="home-dashboard">
-      <div className="mx-auto max-w-6xl">
+    <div className="min-h-screen bg-background" data-testid="home-dashboard">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-8">
         {/* Welcome Header */}
         <div className="mb-8">
-          <h1 className="text-4xl font-bold text-gray-800 mb-2">
+          <h1 className="text-4xl font-bold text-foreground mb-2">
             Welcome back, {authUser?.firstName || authUser?.nickname || "Wellness Warrior"}! 👋
           </h1>
-          <p className="text-xl text-gray-600">
+          <p className="text-xl text-muted-foreground">
             Ready to continue your wellness journey today?
           </p>
         </div>
 
         {/* Stats Overview */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-          <Card className="bg-gradient-to-br from-green-500 to-green-600 text-white">
+          <Card className="shadow-md border-l-4 border-l-primary">
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-green-100">Current Streak</p>
-                  <p className="text-3xl font-bold">{currentStreak}</p>
-                  <p className="text-green-100 text-sm">days</p>
+                  <p className="text-sm font-medium text-muted-foreground">Current Streak</p>
+                  <p className="text-3xl font-bold text-primary">{currentStreak}</p>
+                  <p className="text-xs text-muted-foreground">days</p>
                 </div>
-                <TrendingUp className="h-8 w-8 text-green-200" />
+                <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
+                  <TrendingUp className="h-6 w-6 text-primary" />
+                </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="bg-gradient-to-br from-blue-500 to-blue-600 text-white">
+          <Card className="shadow-md border-l-4 border-l-blue-500">
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-blue-100">Weekly Water Avg</p>
-                  <p className="text-3xl font-bold">{weeklyWaterAvg.toFixed(1)}</p>
-                  <p className="text-blue-100 text-sm">glasses</p>
+                  <p className="text-sm font-medium text-muted-foreground">Weekly Water Avg</p>
+                  <p className="text-3xl font-bold text-blue-600">{weeklyWaterAvg.toFixed(1)}</p>
+                  <p className="text-xs text-muted-foreground">glasses</p>
                 </div>
-                <Droplets className="h-8 w-8 text-blue-200" />
+                <div className="w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center">
+                  <Droplets className="h-6 w-6 text-blue-500" />
+                </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="bg-gradient-to-br from-purple-500 to-purple-600 text-white">
+          <Card className="shadow-md border-l-4 border-l-purple-500">
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-purple-100">Total XP</p>
-                  <p className="text-3xl font-bold">{authUser?.totalXP || 0}</p>
-                  <p className="text-purple-100 text-sm">points</p>
+                  <p className="text-sm font-medium text-muted-foreground">Total XP</p>
+                  <p className="text-3xl font-bold text-purple-600">{authUser?.totalXP || 0}</p>
+                  <p className="text-xs text-muted-foreground">points</p>
                 </div>
-                <Sparkles className="h-8 w-8 text-purple-200" />
+                <div className="w-12 h-12 bg-purple-50 rounded-lg flex items-center justify-center">
+                  <Sparkles className="h-6 w-6 text-purple-500" />
+                </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="bg-gradient-to-br from-orange-500 to-orange-600 text-white">
+          <Card className="shadow-md border-l-4 border-l-orange-500">
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-orange-100">Active Challenges</p>
-                  <p className="text-3xl font-bold">{userChallenges.length}</p>
-                  <p className="text-orange-100 text-sm">joined</p>
+                  <p className="text-sm font-medium text-muted-foreground">Active Challenges</p>
+                  <p className="text-3xl font-bold text-orange-600">{userChallenges.length}</p>
+                  <p className="text-xs text-muted-foreground">joined</p>
                 </div>
-                <Target className="h-8 w-8 text-orange-200" />
+                <div className="w-12 h-12 bg-orange-50 rounded-lg flex items-center justify-center">
+                  <Target className="h-6 w-6 text-orange-500" />
+                </div>
               </div>
             </CardContent>
           </Card>
@@ -270,8 +278,8 @@ export default function Home() {
           <div className="mb-8">
             <div className="flex items-center justify-between mb-6">
               <div>
-                <h2 className="text-2xl font-bold text-gray-800">Your Personalized Insights</h2>
-                <p className="text-gray-600">Based on your wellness patterns and responses</p>
+                <h2 className="text-2xl font-bold text-foreground">Your Personalized Insights</h2>
+                <p className="text-muted-foreground">Based on your wellness patterns and responses</p>
               </div>
               <Link href={`/insights-report/${authUser?.id}`}>
                 <Button variant="outline" className="flex items-center space-x-2" data-testid="button-learn-more">
@@ -281,46 +289,61 @@ export default function Home() {
               </Link>
             </div>
             
-            <div className="grid md:grid-cols-3 gap-4">
-              {userInsights.slice(0, 3).map((insight: any, index: number) => (
-                <Card key={insight.id} className="shadow-sm hover:shadow-md transition-shadow">
-                  <CardContent className="p-4">
-                    <div className="flex items-center mb-3">
-                      <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
-                        <span className="text-blue-600">
+            <div className="space-y-4">
+              {userInsights.slice(0, 2).map((insight: any, index: number) => (
+                <Card key={insight.id} className="shadow-md hover:shadow-lg transition-shadow">
+                  <CardContent className="p-6">
+                    <div className="flex items-start space-x-4">
+                      <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center flex-shrink-0">
+                        <span className="text-xl">
                           {insight.insightType === 'sleep' ? '💤' : 
                            insight.insightType === 'digestion' ? '🌱' : 
-                           insight.insightType === 'energy' ? '⚡' : '💡'}
+                           insight.insightType === 'energy' ? '⚡' : 
+                           insight.insightType === 'constitution' ? '🧘‍♀️' : '💡'}
                         </span>
                       </div>
-                      <h3 className="font-semibold text-sm" data-testid={`text-insight-title-${index}`}>
-                        {insight.title}
-                      </h3>
+                      <div className="flex-1 min-w-0">
+                        <h3 className="text-lg font-semibold text-foreground mb-2" data-testid={`text-insight-title-${index}`}>
+                          {insight.title}
+                        </h3>
+                        <p className="text-muted-foreground leading-relaxed" data-testid={`text-insight-description-${index}`}>
+                          {insight.description}
+                        </p>
+                        {insight.recommendation && (
+                          <div className="mt-3 p-3 bg-primary/5 rounded-lg">
+                            <p className="text-sm text-primary font-medium">💡 {insight.recommendation}</p>
+                          </div>
+                        )}
+                      </div>
                     </div>
-                    <p className="text-xs text-muted-foreground" data-testid={`text-insight-description-${index}`}>
-                      {insight.description.length > 80 ? `${insight.description.substring(0, 80)}...` : insight.description}
-                    </p>
                   </CardContent>
                 </Card>
               ))}
               
-              {userInsights.length > 3 && (
-                <Card className="shadow-sm border-dashed border-2 border-primary/30">
-                  <CardContent className="p-4 text-center">
-                    <div className="opacity-70">
-                      <div className="w-8 h-8 bg-primary/20 rounded-lg flex items-center justify-center mx-auto mb-3">
-                        <span className="text-lg">✨</span>
-                      </div>
-                      <p className="text-xs font-medium mb-1">{userInsights.length - 3} More Insights</p>
-                      <p className="text-xs text-muted-foreground">View your complete report</p>
+              {userInsights.length > 2 && (
+                <Card className="shadow-md border border-primary/20 bg-primary/5">
+                  <CardContent className="p-6 text-center">
+                    <div className="w-12 h-12 bg-primary/20 rounded-lg flex items-center justify-center mx-auto mb-3">
+                      <span className="text-xl">✨</span>
                     </div>
+                    <h3 className="font-semibold text-foreground mb-1">
+                      {userInsights.length - 2} More Insight{userInsights.length > 3 ? 's' : ''} Available
+                    </h3>
+                    <p className="text-sm text-muted-foreground mb-4">
+                      View your complete personalized report with detailed explanations
+                    </p>
+                    <Link href={`/insights-report/${authUser?.id}`}>
+                      <Button size="sm" data-testid="button-view-all-insights">
+                        View Complete Report
+                      </Button>
+                    </Link>
                   </CardContent>
                 </Card>
               )}
             </div>
             
-            <div className="mt-4 p-3 bg-blue-50 rounded-lg">
-              <p className="text-sm text-blue-800">
+            <div className="mt-6 p-4 bg-accent/10 rounded-lg border border-accent/20">
+              <p className="text-sm text-accent-foreground">
                 💡 As you track more data, your insights become increasingly personalized and accurate
               </p>
             </div>

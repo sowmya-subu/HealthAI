@@ -110,12 +110,18 @@ export default function Login() {
       });
 
       if (response.ok) {
+        const result = await response.json();
         toast({
           title: "Welcome to CoreAyur!",
           description: "Your account has been created successfully",
         });
-        // Force page reload to update auth state
-        window.location.href = "/home";
+        
+        // If new user with assessment data, redirect to insights detail page
+        if (result.isNewUser && result.hasAssessmentData) {
+          window.location.href = `/insights-report/${result.id}`;
+        } else {
+          window.location.href = "/home";
+        }
       } else {
         const error = await response.text();
         toast({

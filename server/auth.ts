@@ -60,26 +60,52 @@ export async function loginUser(email: string, password: string, assessmentUserI
     }
   }
 
-  return { success: true, user };
+  return { success: true, user: { ...user, isNewUser, hasAssessmentData: !!assessmentUserId } };
 }
 
 // Transfer insights and habits from assessment userId to authenticated user
 async function transferAssessmentData(fromUserId: string, toUserId: string): Promise<void> {
-  // Transfer insights
+  // Get assessment data
+  const intakeResponse = await storage.getIntakeResponseByUserId(fromUserId);
   const insights = await storage.getInsightsByUserId(fromUserId);
+  const habits = await storage.getUserHabitsByUserId(fromUserId);
+
+  if (intakeResponse) {
+    // Transfer intake response
+    await storage.createIntakeResponse({
+      userId: toUserId,
+      email: intakeResponse.email,
+      sleepQuality: intakeResponse.sleepQuality,
+      energyLevel: intakeResponse.energyLevel,
+      digestionHealth: intakeResponse.digestionHealth,
+      eatingHabits: intakeResponse.eatingHabits,
+      bodyConstitution: intakeResponse.bodyConstitution,
+      digestiveFire: intakeResponse.digestiveFire,
+      eliminationPatterns: intakeResponse.eliminationPatterns,
+      foodReactions: intakeResponse.foodReactions,
+      dietaryRestrictions: intakeResponse.dietaryRestrictions
+    });
+  }
+
+  // Transfer insights
   for (const insight of insights) {
     await storage.createInsight({
-      ...insight,
       userId: toUserId,
+      title: insight.title,
+      description: insight.description,
+      insightType: insight.insightType,
+      recommendation: insight.recommendation
     });
   }
 
   // Transfer habits
-  const habits = await storage.getUserHabitsByUserId(fromUserId);
   for (const habit of habits) {
     await storage.createUserHabit({
-      ...habit,
       userId: toUserId,
+      habitType: habit.habitType,
+      title: habit.title,
+      description: habit.description,
+      isActive: habit.isActive
     });
   }
 
