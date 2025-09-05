@@ -32,32 +32,32 @@ function Router() {
     );
   }
 
+  if (isAuthenticated) {
+    return (
+      <Switch>
+        <Route path="/" component={Home} />
+        <Route path="/home" component={Home} />
+        <Route path="/dashboard" component={Dashboard} />
+        <Route path="/profile" component={Profile} />
+        <Route path="/challenges" component={Challenges} />
+        <Route path="/communities" component={Communities} />
+        <Route path="/intake" component={Intake} />
+        <Route path="/insights/:userId" component={Insights} />
+        <Route path="/profile-onboarding" component={ProfileOnboarding} />
+        <Route path="/about" component={About} />
+        <Route component={NotFound} />
+      </Switch>
+    );
+  }
+
   return (
     <Switch>
-      {isAuthenticated ? (
-        <>
-          <Route path="/" component={Home} />
-          <Route path="/home" component={Home} />
-          <Route path="/dashboard" component={Dashboard} />
-          <Route path="/profile" component={Profile} />
-          <Route path="/challenges" component={Challenges} />
-          <Route path="/communities" component={Communities} />
-          <Route path="/intake" component={Intake} />
-          <Route path="/insights/:userId" component={Insights} />
-          <Route path="/profile-onboarding" component={ProfileOnboarding} />
-          <Route path="/about" component={About} />
-          <Route component={NotFound} />
-        </>
-      ) : (
-        <>
-          <Route path="/" component={Landing} />
-          <Route path="/login" component={Login} />
-          <Route path="/intake" component={Intake} />
-          <Route path="/insights/:userId" component={Insights} />
-          <Route path="/about" component={About} />
-          <Route component={NotFound} />
-        </>
-      )}
+      <Route path="/" component={Landing} />
+      <Route path="/login" component={Login} />
+      <Route path="/intake" component={Intake} />
+      <Route path="/insights/:userId" component={Insights} />
+      <Route path="/about" component={About} />
+      <Route component={NotFound} />
     </Switch>
   );
 }
