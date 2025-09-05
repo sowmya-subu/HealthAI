@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import Navigation from "@/components/navigation";
 import Landing from "@/pages/landing";
+import Login from "@/pages/login";
 import Intake from "@/pages/intake";
 import Insights from "@/pages/insights";
 import Dashboard from "@/pages/dashboard";
@@ -47,6 +48,7 @@ function Router() {
       ) : (
         <>
           <Route path="/" component={Landing} />
+          <Route path="/login" component={Login} />
           <Route path="/intake" component={Intake} />
           <Route path="/insights/:userId" component={Insights} />
           <Route path="/dashboard/:userId" component={Dashboard} />

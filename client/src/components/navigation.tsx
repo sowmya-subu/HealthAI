@@ -1,7 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
-import { LogIn, User } from "lucide-react";
+import { LogIn, User, LogOut } from "lucide-react";
 
 export default function Navigation() {
   const [location] = useLocation();
@@ -49,6 +49,19 @@ export default function Navigation() {
                   <User className="h-4 w-4 inline mr-1" />
                   {user?.firstName || user?.nickname || 'Profile'}
                 </Link>
+                <Button 
+                  onClick={async () => {
+                    await fetch('/api/auth/logout', { method: 'POST' });
+                    window.location.href = '/';
+                  }}
+                  variant="outline"
+                  size="sm"
+                  className="border-red-200 text-red-600 hover:bg-red-50"
+                  data-testid="nav-logout"
+                >
+                  <LogOut className="h-4 w-4 mr-2" />
+                  Logout
+                </Button>
               </>
             ) : (
               <>
@@ -66,14 +79,15 @@ export default function Navigation() {
                 >
                   Get Started
                 </Link>
-                <Button 
-                  onClick={() => window.location.href = '/api/login'}
-                  className="bg-green-600 hover:bg-green-700"
-                  data-testid="nav-login"
-                >
-                  <LogIn className="h-4 w-4 mr-2" />
-                  Log In
-                </Button>
+                <Link href="/login">
+                  <Button 
+                    className="bg-green-600 hover:bg-green-700"
+                    data-testid="nav-login"
+                  >
+                    <LogIn className="h-4 w-4 mr-2" />
+                    Log In
+                  </Button>
+                </Link>
               </>
             )}
           </div>

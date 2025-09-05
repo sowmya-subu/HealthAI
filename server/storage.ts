@@ -146,6 +146,7 @@ export class MemStorage implements IStorage {
       ...insertUser, 
       id, 
       email: insertUser.email || null,
+      password: insertUser.password || null,
       createdAt: new Date(),
       updatedAt: new Date(),
       firstName: insertUser.firstName || null,
@@ -295,6 +296,7 @@ export class MemStorage implements IStorage {
       const newUser: User = {
         ...userData,
         email: userData.email || null,
+        password: userData.password || null,
         firstName: userData.firstName || null,
         lastName: userData.lastName || null,
         profileImageUrl: userData.profileImageUrl || null,

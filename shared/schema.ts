@@ -16,8 +16,9 @@ export const sessions = pgTable(
 
 // User storage table - Compatible with Replit Auth
 export const users = pgTable("users", {
-  id: varchar("id").primaryKey(),
-  email: text("email").unique(),
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  email: text("email").unique().notNull(),
+  password: text("password"),
   firstName: text("first_name"),
   lastName: text("last_name"),
   profileImageUrl: text("profile_image_url"),

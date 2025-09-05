@@ -66,9 +66,19 @@ export default function Communities() {
   const [newPostContent, setNewPostContent] = useState("");
   const [newPostPrivacy, setNewPostPrivacy] = useState<"private" | "group" | "public">("private");
   const [newPostType, setNewPostType] = useState<"progress" | "celebration" | "question" | "general">("general");
+  const { user } = useAuth();
   
-  // Mock user ID - in real app would come from auth context
-  const userId = new URLSearchParams(window.location.search).get("userId") || "demo-user";
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-green-50 via-blue-50 to-purple-50 flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-gray-600">Please log in to view communities.</p>
+        </div>
+      </div>
+    );
+  }
+  
+  const userId = user.id;
 
   const { data: posts = [], isLoading: postsLoading } = useQuery<CommunityPost[]>({
     queryKey: ["/api/community/posts"],
