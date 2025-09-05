@@ -44,7 +44,7 @@ export const users = pgTable("users", {
 export const intakeResponses = pgTable("intake_responses", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").references(() => users.id),
-  email: text("email").notNull(),
+  email: text("email"),
   sleepQuality: text("sleep_quality").array().notNull(), // ["trouble_falling_asleep", "frequent_waking", "not_enough_hours"]
   energyLevel: text("energy_level").array().notNull(), // ["morning_fatigue", "afternoon_crashes", "evening_dips"]
   digestionHealth: text("digestion_health").array().notNull(), // ["bloating", "irregularity", "discomfort", "gas"]

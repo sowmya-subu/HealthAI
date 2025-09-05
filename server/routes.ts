@@ -73,29 +73,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const validatedData = insertIntakeResponseSchema.parse(req.body);
       
-      // Create or get user by email
-      let user = await storage.getUserByEmail(validatedData.email);
-      if (!user) {
-        user = await storage.createUser({
-          email: validatedData.email
-        });
-      }
+      // Generate a temporary user ID for non-authenticated submissions
+      const tempUserId = `temp_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
 
-      // Store intake response
+      // Store intake response with temporary userId
       const response = await storage.createIntakeResponse({
         ...validatedData,
-        userId: user.id
+        userId: tempUserId,
+        email: validatedData.email || `temp_${tempUserId}@example.com` // Provide temp email if none given
       });
 
       // Generate insights based on responses
-      const insights = await generateInsights(user.id, validatedData);
+      const insights = await generateInsights(tempUserId, validatedData);
       
       // Generate recommended habit
-      const habit = await generateRecommendedHabit(user.id, validatedData);
+      const habit = await generateRecommendedHabit(tempUserId, validatedData);
 
       res.json({ 
         success: true, 
-        userId: user.id,
+        userId: tempUserId,
         insights,
         recommendedHabit: habit
       });
