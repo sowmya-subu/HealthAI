@@ -400,45 +400,65 @@ export default function Home() {
                   </div>
 
                   <div>
-                    <Label htmlFor="mood" className="flex items-center space-x-2">
+                    <Label className="flex items-center space-x-2 mb-3">
                       <Heart className="h-4 w-4 text-pink-500" />
-                      <span>Mood</span>
+                      <span>How are you feeling?</span>
                     </Label>
-                    <select
-                      id="mood"
-                      value={dailyData.mood}
-                      onChange={(e) => setDailyData(prev => ({ ...prev, mood: e.target.value }))}
-                      className="w-full mt-1 rounded-md border border-gray-300 bg-background px-3 py-2"
-                      data-testid="select-mood"
-                    >
-                      <option value="">Select mood</option>
-                      <option value="😊">😊 Great</option>
-                      <option value="🙂">🙂 Good</option>
-                      <option value="😐">😐 Okay</option>
-                      <option value="😔">😔 Low</option>
-                      <option value="😰">😰 Stressed</option>
-                    </select>
+                    <div className="grid grid-cols-3 gap-2">
+                      {[
+                        { value: '😊', label: 'Great' },
+                        { value: '🙂', label: 'Good' },
+                        { value: '😐', label: 'Okay' },
+                        { value: '😔', label: 'Low' },
+                        { value: '😰', label: 'Stressed' }
+                      ].map((mood) => (
+                        <button
+                          key={mood.value}
+                          type="button"
+                          onClick={() => setDailyData(prev => ({ ...prev, mood: mood.value }))}
+                          className={`p-2 rounded-lg border text-sm transition-all ${
+                            dailyData.mood === mood.value 
+                              ? 'border-primary bg-primary/10 text-primary' 
+                              : 'border-border hover:bg-muted'
+                          }`}
+                          data-testid={`button-mood-${mood.value}`}
+                        >
+                          <div className="text-lg mb-1">{mood.value}</div>
+                          <div className="text-xs">{mood.label}</div>
+                        </button>
+                      ))}
+                    </div>
                   </div>
 
-                  <div>
-                    <Label htmlFor="gutHealth" className="flex items-center space-x-2">
+                  <div className="md:col-span-2">
+                    <Label className="flex items-center space-x-2 mb-3">
                       <span>🌿</span>
-                      <span>Gut Health</span>
+                      <span>How is your digestion today?</span>
                     </Label>
-                    <select
-                      id="gutHealth"
-                      value={dailyData.gutHealth}
-                      onChange={(e) => setDailyData(prev => ({ ...prev, gutHealth: e.target.value }))}
-                      className="w-full mt-1 rounded-md border border-gray-300 bg-background px-3 py-2"
-                      data-testid="select-gut-health"
-                    >
-                      <option value="">Select status</option>
-                      <option value="great">🎉 Great</option>
-                      <option value="good">✅ Good</option>
-                      <option value="okay">😐 Okay</option>
-                      <option value="bloated">🎈 Bloated</option>
-                      <option value="irregular">⚠️ Irregular</option>
-                    </select>
+                    <div className="grid grid-cols-3 gap-2">
+                      {[
+                        { value: 'great', emoji: '🎉', label: 'Great' },
+                        { value: 'good', emoji: '✅', label: 'Good' },
+                        { value: 'okay', emoji: '😐', label: 'Okay' },
+                        { value: 'bloated', emoji: '🎈', label: 'Bloated' },
+                        { value: 'irregular', emoji: '⚠️', label: 'Irregular' }
+                      ].map((status) => (
+                        <button
+                          key={status.value}
+                          type="button"
+                          onClick={() => setDailyData(prev => ({ ...prev, gutHealth: status.value }))}
+                          className={`p-2 rounded-lg border text-sm transition-all ${
+                            dailyData.gutHealth === status.value 
+                              ? 'border-primary bg-primary/10 text-primary' 
+                              : 'border-border hover:bg-muted'
+                          }`}
+                          data-testid={`button-gut-health-${status.value}`}
+                        >
+                          <div className="text-lg mb-1">{status.emoji}</div>
+                          <div className="text-xs">{status.label}</div>
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
 
@@ -528,6 +548,17 @@ export default function Home() {
                         )}
                       </div>
                     ))}
+                  </div>
+                ) : userInsights.length > 0 ? (
+                  <div className="text-center py-6 text-muted-foreground">
+                    <Target className="h-12 w-12 text-muted-foreground/50 mx-auto mb-2" />
+                    <p className="text-sm">No habits selected yet</p>
+                    <p className="text-xs">Visit your insights report to choose personalized habits.</p>
+                    <Link href={`/insights-report/${authUser?.id}`}>
+                      <Button size="sm" className="mt-3" data-testid="button-view-insights">
+                        View Insights & Add Habits
+                      </Button>
+                    </Link>
                   </div>
                 ) : (
                   <div className="text-center py-6 text-gray-500">

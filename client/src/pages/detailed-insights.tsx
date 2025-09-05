@@ -271,8 +271,8 @@ export default function DetailedInsights() {
         {/* Navigation */}
         <div className="text-center">
           <Link href="/home">
-            <Button variant="outline" size="lg" data-testid="button-return-dashboard">
-              Return to Dashboard
+            <Button variant="outline" size="lg" data-testid="button-return-home">
+              Return to Home
             </Button>
           </Link>
         </div>
