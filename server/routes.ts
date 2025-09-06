@@ -955,95 +955,210 @@ async function generateHabitRecommendations(userId: string, responses: any) {
   const eliminationPatterns = responses.eliminationPatterns || [];
   const bodyConstitution = responses.bodyConstitution || [];
   const sleepIssues = responses.sleepQuality || [];
+  const energyLevel = responses.energyLevel || [];
+  const eatingHabits = responses.eatingHabits || [];
+  const foodReactions = responses.foodReactions || [];
   
   const recommendations = [];
 
-  // Morning hydration habit (always recommended)
-  recommendations.push({
-    habitType: "morning_hydration",
-    title: "Ayurvedic Morning Ritual",
-    description: "Start each day with warm water and lemon to kindle your digestive fire",
-    priority: 3,
-    icon: "🥛"
-  });
-
-  // Digestive support based on elimination patterns
-  if (eliminationPatterns.includes("constipated") || eliminationPatterns.includes("irregular_timing")) {
-    let description = "Drink warm water with a pinch of rock salt and lemon first thing in the morning, followed by gentle abdominal massage";
-    if (doshaProfile.primary === 'pitta') {
-      description = "Start with room temperature water and fresh lime, followed by 5 minutes of gentle breathing";
-    } else if (doshaProfile.primary === 'kapha') {
-      description = "Begin with warm ginger water and light movement to stimulate digestion";
-    }
-    
+  // === FOUNDATIONAL DAILY PRACTICES ===
+  
+  // Morning practices based on dosha
+  if (doshaProfile.primary === 'vata') {
     recommendations.push({
-      habitType: "digestive_support",
-      title: "Daily Digestive Support",
-      description,
+      habitType: "morning_grounding",
+      title: "Vata Morning Grounding",
+      description: "Start with 5 minutes of gentle stretching, warm sesame oil on your temples, and warm water with ginger",
       priority: 5,
-      icon: "🌱"
+      icon: "🌅"
+    });
+  } else if (doshaProfile.primary === 'pitta') {
+    recommendations.push({
+      habitType: "morning_cooling",
+      title: "Pitta Morning Cooling",
+      description: "Begin with 5 minutes of calming breathwork, coconut water, and gentle forward bends",
+      priority: 5,
+      icon: "🌊"
+    });
+  } else {
+    recommendations.push({
+      habitType: "morning_energizing",
+      title: "Kapha Morning Activation",
+      description: "Start with 10 minutes of vigorous movement, dry brushing, and warm ginger-honey water",
+      priority: 5,
+      icon: "☀️"
     });
   }
 
-  // Agni kindling for weak appetite
-  if (digestiveFire.includes("weak_appetite") || digestiveFire.includes("variable_appetite")) {
+  // === DIGESTIVE HEALTH PRACTICES ===
+  
+  // Advanced digestive support
+  if (eliminationPatterns.includes("constipated") || eliminationPatterns.includes("irregular_timing")) {
     recommendations.push({
-      habitType: "agni_kindling",
-      title: "Kindle Your Digestive Fire",
-      description: "Eat a small piece of fresh ginger with rock salt 15 minutes before your main meal",
-      priority: 4,
+      habitType: "digestive_massage",
+      title: "Abhyanga Digestive Ritual",
+      description: "Daily clockwise abdominal massage with warm sesame oil for 5 minutes, followed by warm water with rock salt",
+      priority: 6,
+      icon: "🌀"
+    });
+  }
+  
+  if (digestiveFire.includes("weak_appetite") || digestiveFire.includes("bloated_after_meals")) {
+    recommendations.push({
+      habitType: "agni_strengthening",
+      title: "Sacred Fire Building",
+      description: "Drink CCF tea (cumin, coriander, fennel) 30 minutes before meals and practice gratitude before eating",
+      priority: 5,
       icon: "🔥"
     });
   }
-
-  // Evening routine for sleep issues
-  if (sleepIssues.includes("trouble_falling_asleep") || sleepIssues.includes("frequent_waking")) {
-    let description = "Self-massage your feet with warm sesame oil before bed to calm the nervous system";
-    if (doshaProfile.primary === 'pitta') {
-      description = "Apply cooling coconut oil to your temples and practice gentle breathing for 10 minutes";
-    } else if (doshaProfile.primary === 'kapha') {
-      description = "Drink warm turmeric milk and practice gratitude journaling before sleep";
-    }
-    
+  
+  // Meal timing optimization
+  if (eatingHabits.includes("irregular_meal_times") || eatingHabits.includes("skipping_meals")) {
     recommendations.push({
-      habitType: "evening_routine",
-      title: "Ayurvedic Evening Ritual",
-      description,
+      habitType: "meal_timing",
+      title: "Circadian Eating Rhythm",
+      description: "Eat your largest meal between 12-2pm when digestive fire is strongest, lighter dinner before 7pm",
       priority: 4,
+      icon: "⏰"
+    });
+  }
+
+  // === STRESS & EMOTIONAL WELLNESS ===
+  
+  if (energyLevel.includes("afternoon_crashes") || energyLevel.includes("always_tired")) {
+    recommendations.push({
+      habitType: "energy_restoration",
+      title: "Midday Reset Ritual",
+      description: "Take 3 deep breaths before meals, practice 2 minutes of alternate nostril breathing at 3pm",
+      priority: 4,
+      icon: "🫁"
+    });
+  }
+  
+  // Stress management based on dosha
+  if (doshaProfile.primary === 'vata') {
+    recommendations.push({
+      habitType: "nervous_system_support",
+      title: "Vata Nervous System Nourishment",
+      description: "End each day with warm almond milk, gentle yoga, and 10 minutes of restorative music",
+      priority: 4,
+      icon: "🎵"
+    });
+  } else if (doshaProfile.primary === 'pitta') {
+    recommendations.push({
+      habitType: "emotional_cooling",
+      title: "Pitta Emotional Balance",
+      description: "Practice moon salutations at sunset, drink rose water, and journal for 5 minutes before bed",
+      priority: 4,
+      icon: "🌹"
+    });
+  }
+
+  // === SEASONAL & ENVIRONMENTAL PRACTICES ===
+  
+  const currentMonth = new Date().getMonth();
+  const isWinter = currentMonth >= 11 || currentMonth <= 2;
+  const isSummer = currentMonth >= 5 && currentMonth <= 8;
+  
+  if (isWinter || bodyConstitution.includes("cold_sensitive")) {
+    recommendations.push({
+      habitType: "seasonal_warming",
+      title: "Winter Warming Rituals",
+      description: "Daily warm oil self-massage, golden milk with turmeric before bed, and warming spices with meals",
+      priority: 3,
+      icon: "🧡"
+    });
+  } else if (isSummer || bodyConstitution.includes("heat_sensitive")) {
+    recommendations.push({
+      habitType: "seasonal_cooling",
+      title: "Summer Cooling Practices",
+      description: "Coconut water in the morning, cooling pranayama, and avoiding spicy foods during hot days",
+      priority: 3,
+      icon: "🥥"
+    });
+  }
+
+  // === ADVANCED WELLNESS PRACTICES ===
+  
+  // Detox support
+  if (foodReactions.includes("bloating") || digestiveFire.includes("heavy_after_meals")) {
+    recommendations.push({
+      habitType: "gentle_detox",
+      title: "Daily Detox Support",
+      description: "Start with warm lemon water, include bitter greens daily, and practice dry brushing before shower",
+      priority: 3,
+      icon: "🍃"
+    });
+  }
+  
+  // Sleep optimization
+  if (sleepIssues.includes("trouble_falling_asleep") || sleepIssues.includes("frequent_waking")) {
+    recommendations.push({
+      habitType: "sleep_sanctuary",
+      title: "Sacred Sleep Preparation",
+      description: "Create a phone-free bedroom, practice legs-up-the-wall pose, and apply lavender oil to temples",
+      priority: 5,
       icon: "🌙"
     });
   }
-
-  // Constitutional habits
-  if (bodyConstitution.includes("cold_sensitive") || doshaProfile.primary === 'vata') {
+  
+  // Movement based on constitution
+  if (doshaProfile.primary === 'vata') {
     recommendations.push({
-      habitType: "warming_practice",
-      title: "Daily Warming Practice",
-      description: "Start each day with 5 minutes of gentle movement and warm spiced tea (ginger, cinnamon, cardamom)",
+      habitType: "gentle_movement",
+      title: "Vata Stability Practice",
+      description: "20 minutes of gentle yoga, walking meditation, or tai chi focusing on grounding and stability",
       priority: 3,
-      icon: "🌿"
+      icon: "🧘‍♀️"
     });
-  } else if (bodyConstitution.includes("heat_sensitive") || doshaProfile.primary === 'pitta') {
+  } else if (doshaProfile.primary === 'pitta') {
     recommendations.push({
-      habitType: "cooling_practice",
-      title: "Daily Cooling Practice",
-      description: "Practice cooling breathing and enjoy coconut water or fresh mint tea in the morning",
+      habitType: "moderate_movement",
+      title: "Pitta Balance Practice",
+      description: "Swimming, cycling, or moderate strength training avoiding overheating and competition",
       priority: 3,
-      icon: "❄️"
+      icon: "🚴‍♀️"
+    });
+  } else {
+    recommendations.push({
+      habitType: "vigorous_movement",
+      title: "Kapha Activation Practice",
+      description: "High-intensity interval training, hot yoga, or dance for 30-45 minutes to stimulate circulation",
+      priority: 3,
+      icon: "💃"
     });
   }
-
-  // Mindful eating (always beneficial)
+  
+  // Mindfulness and spiritual practices
   recommendations.push({
-    habitType: "mindful_eating",
-    title: "Mindful Eating Practice",
-    description: "Eat your main meal in silence, chewing each bite 20 times to improve digestion",
+    habitType: "mindful_presence",
+    title: "Daily Mindfulness Anchor",
+    description: "Choose one daily activity (brushing teeth, washing dishes) to do with complete presence and gratitude",
     priority: 2,
-    icon: "🍽️"
+    icon: "🙏"
+  });
+  
+  // Community and connection
+  recommendations.push({
+    habitType: "heart_connection",
+    title: "Heart-Centered Connection",
+    description: "Send one loving message daily, practice eye contact during conversations, or help someone in need",
+    priority: 2,
+    icon: "💚"
   });
 
-  // Sort by priority (highest first) and return top 4
-  return recommendations.sort((a, b) => b.priority - a.priority).slice(0, 4);
+  // Nature connection
+  recommendations.push({
+    habitType: "nature_bonding",
+    title: "Earth Connection Practice",
+    description: "Spend 10 minutes daily in nature, practice earthing (bare feet on ground), or tend to plants",
+    priority: 2,
+    icon: "🌱"
+  });
+
+  // Sort by priority (highest first) and return top 6 for more variety
+  return recommendations.sort((a, b) => b.priority - a.priority).slice(0, 6);
 }
 
 // Helper function to award badges on challenge completion
