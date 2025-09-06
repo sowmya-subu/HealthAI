@@ -65,7 +65,7 @@ export default function Login() {
         if (result.hasAssessmentData) {
           window.location.href = `/insights-report/${result.id}`;
         } else {
-          window.location.href = "/home";
+          window.location.href = "/";
         }
       } else {
         const error = await response.text();
@@ -126,7 +126,7 @@ export default function Login() {
         if (result.isNewUser && result.hasAssessmentData) {
           window.location.href = `/insights-report/${result.id}`;
         } else {
-          window.location.href = "/home";
+          window.location.href = "/";
         }
       } else {
         const error = await response.text();
