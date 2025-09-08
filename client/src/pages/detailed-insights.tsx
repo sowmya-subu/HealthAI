@@ -103,7 +103,7 @@ export default function DetailedInsights() {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="mb-8">
-          <Link href="/home">
+          <Link href="/">
             <Button variant="ghost" className="mb-4" data-testid="button-back-home">
               <ArrowLeft className="h-4 w-4 mr-2" />
               Back to Home
@@ -270,7 +270,7 @@ export default function DetailedInsights() {
 
         {/* Navigation */}
         <div className="text-center">
-          <Link href="/home">
+          <Link href="/">
             <Button variant="outline" size="lg" data-testid="button-start-tracking">
               Start Daily Tracking
             </Button>

@@ -259,6 +259,27 @@ export default function Intake() {
     setSelectedOptions([]);
   }, [currentStep]);
 
+  // Auto-scroll to show new questions
+  useEffect(() => {
+    if (chatHistory.length > 0) {
+      // Small delay to ensure DOM is updated
+      setTimeout(() => {
+        const chatContainer = document.querySelector('[data-testid="chat-container"]');
+        if (chatContainer) {
+          // Scroll to show the latest coach message (question)
+          const coachMessages = chatContainer.querySelectorAll('[data-coach-message="true"]');
+          const lastCoachMessage = coachMessages[coachMessages.length - 1];
+          if (lastCoachMessage) {
+            lastCoachMessage.scrollIntoView({ 
+              behavior: 'smooth', 
+              block: 'center' 
+            });
+          }
+        }
+      }, 100);
+    }
+  }, [chatHistory]);
+
   return (
     <div className="min-h-screen bg-background py-8">
       <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -276,11 +297,15 @@ export default function Intake() {
             {/* Chat Container */}
             <div className="space-y-4 mb-4 min-h-[200px]" data-testid="chat-container">
               {chatHistory.map((message, index) => (
-                <ChatBubble 
+                <div 
                   key={index} 
-                  type={message.type} 
-                  message={message.message} 
-                />
+                  data-coach-message={message.type === 'coach' ? 'true' : 'false'}
+                >
+                  <ChatBubble 
+                    type={message.type} 
+                    message={message.message} 
+                  />
+                </div>
               ))}
             </div>
 
