@@ -118,7 +118,7 @@ export default function Login() {
       if (response.ok) {
         const result = await response.json();
         toast({
-          title: "Welcome to CoreAyur!",
+          title: "Welcome to GutVeda!",
           description: "Your account has been created successfully",
         });
         

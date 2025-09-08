@@ -37,7 +37,7 @@ export default function ProfileOnboarding() {
       queryClient.invalidateQueries({ queryKey: [`/api/users/${userId}/profile`] });
       toast({
         title: "Profile created! 🎉",
-        description: "Welcome to the CoreAyur community. Let's explore together!",
+        description: "Welcome to the GutVeda community. Let's explore together!",
       });
       setLocation("/");
     },

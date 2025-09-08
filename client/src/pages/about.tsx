@@ -6,7 +6,7 @@ export default function About() {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
           <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-6">
-            About <span className="text-primary">CoreAyur</span>
+            About <span className="text-primary">GutVeda</span>
           </h1>
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
             Your personalized wellness journey rooted in ancient wisdom and modern insights.
@@ -18,7 +18,7 @@ export default function About() {
             <CardContent className="p-8">
               <h2 className="text-2xl font-bold mb-4">Our Mission</h2>
               <p className="text-muted-foreground leading-relaxed">
-                CoreAyur combines the timeless principles of Ayurveda with modern technology to create a personalized wellness platform. We believe that optimal health comes from understanding your unique constitution and building sustainable habits that work with your body's natural rhythms.
+                GutVeda combines the timeless principles of Ayurveda with modern technology to create a personalized wellness platform. We believe that optimal health comes from understanding your unique constitution and building sustainable habits that work with your body's natural rhythms.
               </p>
             </CardContent>
           </Card>
@@ -74,7 +74,7 @@ export default function About() {
             <CardContent className="p-8">
               <h2 className="text-2xl font-bold mb-4">Privacy & Safety</h2>
               <p className="text-muted-foreground leading-relaxed">
-                Your health information is precious, and we treat it with the utmost care. CoreAyur is designed with privacy-first principles - your data stays secure, and you maintain full control over what you share and with whom. We're here to support your wellness journey, not to replace professional medical advice.
+                Your health information is precious, and we treat it with the utmost care. GutVeda is designed with privacy-first principles - your data stays secure, and you maintain full control over what you share and with whom. We're here to support your wellness journey, not to replace professional medical advice.
               </p>
             </CardContent>
           </Card>

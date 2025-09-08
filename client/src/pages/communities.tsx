@@ -333,7 +333,7 @@ export default function Communities() {
         {/* Header */}
         <div className="text-center mb-8">
           <h1 className="text-4xl font-bold text-gray-800 mb-4">
-            CoreAyur Community
+            GutVeda Community
           </h1>
           <p className="text-xl text-gray-600 max-w-2xl mx-auto">
             Connect with fellow wellness warriors. Share your journey, celebrate wins, 
@@ -436,7 +436,7 @@ export default function Communities() {
                         <p>
                           {newPostPrivacy === "group" 
                             ? "This will be shared with your joined groups. Group members will be able to see and interact with your post."
-                            : "This will be visible to the entire CoreAyur community. Anyone can see and interact with your post."
+                            : "This will be visible to the entire GutVeda community. Anyone can see and interact with your post."
                           }
                         </p>
                       </div>

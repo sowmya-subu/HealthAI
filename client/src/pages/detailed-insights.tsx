@@ -125,7 +125,7 @@ export default function DetailedInsights() {
           </div>
           <p className="text-sm text-muted-foreground leading-relaxed">
             As you continue tracking your daily wellness data, your insights become increasingly accurate and personalized. 
-            The more you use CoreAyur, the better we understand your unique patterns and can provide tailored recommendations.
+            The more you use GutVeda, the better we understand your unique patterns and can provide tailored recommendations.
           </p>
         </div>
 

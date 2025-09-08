@@ -1,8 +1,8 @@
-# CoreAyur - Wellness Web Application
+# GutVeda - Wellness Web Application
 
 ## Overview
 
-CoreAyur is a full-stack wellness web application focused on personalized gut health and habit tracking. The application provides users with a conversational intake experience, generates AI-driven insights based on Ayurvedic principles, and offers daily tracking capabilities for food, water, mood, sleep, and digestive health. The platform emphasizes a modern, approachable design with gentle behavioral nudges to support sustainable wellness habits.
+GutVeda is a full-stack wellness web application focused on personalized gut health and habit tracking. The application provides users with a conversational intake experience, generates AI-driven insights based on Ayurvedic principles, and offers daily tracking capabilities for food, water, mood, sleep, and digestive health. The platform emphasizes a modern, approachable design with gentle behavioral nudges to support sustainable wellness habits.
 
 The application follows a modular architecture designed for scalability, with clear separation between frontend presentation, backend business logic, and data persistence layers. The system is built to accommodate future enhancements including mobile applications and advanced AI/ML integrations.
 

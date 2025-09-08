@@ -13,9 +13,9 @@ export default function Navigation() {
         <div className="flex justify-between items-center h-16">
           <Link href="/" className="flex items-center space-x-2" data-testid="link-home">
             <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-              <span className="text-primary-foreground font-bold text-lg">C</span>
+              <span className="text-primary-foreground font-bold text-lg">G</span>
             </div>
-            <span className="text-xl font-semibold text-foreground">CoreAyur</span>
+            <span className="text-xl font-semibold text-foreground">GutVeda</span>
           </Link>
           <div className="hidden md:flex items-center space-x-6">
             {isAuthenticated ? (
