@@ -169,7 +169,8 @@ export default function Intake() {
   }, [currentStep]);
 
   const handleSingleChoice = (optionValue: string) => {
-    const newResponses = { ...responses, [currentQuestion.id]: optionValue };
+    // Store single choice as array for backend compatibility
+    const newResponses = { ...responses, [currentQuestion.id]: [optionValue] };
     setResponses(newResponses);
     
     setTimeout(() => {
@@ -213,9 +214,19 @@ export default function Intake() {
   };
 
   const submitForm = (finalResponses: Record<string, string | string[]>) => {
-    const submissionData = isAuthenticated 
-      ? { ...finalResponses, email: user?.email || 'authenticated@user.com' }
-      : finalResponses;
+    // Ensure all required fields exist as arrays with defaults
+    const submissionData = {
+      sleepQuality: finalResponses.sleepQuality || [],
+      energyLevel: finalResponses.energyLevel || [],
+      digestionHealth: [], // Not used in current questions but required by schema
+      eatingHabits: finalResponses.eatingHabits || [],
+      bodyConstitution: finalResponses.bodyConstitution || [],
+      digestiveFire: finalResponses.digestiveFire || [],
+      eliminationPatterns: finalResponses.eliminationPatterns || [],
+      foodReactions: finalResponses.foodReactions || [],
+      dietaryRestrictions: [], // Not used in current questions but required by schema
+      email: isAuthenticated ? user?.email || 'authenticated@user.com' : finalResponses.email
+    };
     submitIntakeMutation.mutate(submissionData);
   };
 
@@ -226,8 +237,8 @@ export default function Intake() {
   return (
     <div className="min-h-screen bg-background py-8">
       <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
-        <Card className="shadow-lg">
-          <CardContent className="p-6 md:p-8">
+        <Card className="shadow-lg min-h-[600px] flex flex-col">
+          <CardContent className="p-6 md:p-8 flex-1 flex flex-col">
             {/* Progress Indicator */}
             <div className="mb-8">
               <div className="flex items-center justify-between text-sm text-muted-foreground mb-2">
@@ -237,20 +248,20 @@ export default function Intake() {
               <Progress value={progress} className="h-2" data-testid="progress-intake" />
             </div>
 
-            {/* Current Question */}
-            <div className="mb-8">
-              <div className="flex items-start space-x-3 mb-6">
+            {/* Current Question - Fixed positioning */}
+            <div className="mb-8 min-h-[120px] flex items-start">
+              <div className="flex items-start space-x-3 w-full">
                 <div className="w-10 h-10 bg-primary rounded-full flex items-center justify-center flex-shrink-0">
                   <span className="text-primary-foreground">🌿</span>
                 </div>
-                <div className="bg-secondary p-4 rounded-2xl rounded-tl-lg">
-                  <p className="text-foreground text-lg font-medium">{currentQuestion.message}</p>
+                <div className="bg-secondary p-4 rounded-2xl rounded-tl-lg flex-1">
+                  <p className="text-foreground text-lg font-medium leading-relaxed">{currentQuestion.message}</p>
                 </div>
               </div>
             </div>
 
             {/* Response Options */}
-            <div className="space-y-3" data-testid="response-options">
+            <div className="space-y-3 flex-1" data-testid="response-options">
               {currentQuestion.id === 'email' ? (
                 /* Email input */
                 <div className="space-y-4">
