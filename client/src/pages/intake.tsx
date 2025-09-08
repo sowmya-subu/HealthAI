@@ -1,132 +1,146 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
-import { useMutation } from "@tanstack/react-query";
-import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
-import { apiRequest } from "@/lib/queryClient";
+import ChatBubble from "@/components/chat-bubble";
 
-interface Question {
-  id: string;
-  message: string;
-  multiChoice?: boolean;
-  maxSelection?: number;
-  options?: Array<{
-    value: string;
-    text: string;
-  }>;
-}
-
-const questions: Question[] = [
-  {
-    id: "bodyConstitution",
-    message: "Which of these best describes your physical characteristics?",
-    multiChoice: true,
-    maxSelection: 3,
-    options: [
-      { value: "slender_build", text: "I have a naturally slender or lean build" },
-      { value: "athletic_build", text: "I have an athletic or medium build" },
-      { value: "solid_build", text: "I have a solid, sturdy, or heavier build" },
-      { value: "cold_sensitive", text: "I get cold easily and prefer warm weather" },
-      { value: "heat_sensitive", text: "I get hot easily and prefer cool weather" },
-      { value: "high_energy", text: "I have high energy but it comes in bursts" },
-      { value: "calm_nature", text: "I'm naturally calm and steady" }
-    ]
-  },
-  {
-    id: "digestiveFire",
-    message: "How would you describe your appetite and digestion?",
-    multiChoice: true,
-    maxSelection: 3,
-    options: [
-      { value: "strong_appetite", text: "I have a strong, regular appetite" },
-      { value: "variable_appetite", text: "My appetite varies - sometimes high, sometimes low" },
-      { value: "weak_appetite", text: "I have a generally weak appetite" },
-      { value: "intense_hunger", text: "When I'm hungry, I get really hungry (hangry)" },
-      { value: "can_skip_meals", text: "I can easily skip meals without discomfort" },
-      { value: "bloated_after_meals", text: "I often feel bloated or heavy after eating" },
-      { value: "heavy_after_meals", text: "I feel sluggish after large meals" }
-    ]
-  },
-  {
-    id: "eliminationPatterns",
-    message: "What's your typical elimination pattern?",
-    options: [
-      { value: "regular_daily", text: "Regular, once or twice daily" },
-      { value: "constipated", text: "Often constipated or infrequent" },
-      { value: "loose_stools", text: "Tend toward loose stools" },
-      { value: "irregular_timing", text: "Irregular timing and consistency" }
-    ]
-  },
+const questions = [
   {
     id: "sleepQuality",
-    message: "How would you describe your sleep patterns?",
+    message: "Hi there! I'm here to help you on your wellness journey. Let's start with some friendly questions about your lifestyle. How are you sleeping these days? Select all that apply:",
     multiChoice: true,
-    maxSelection: 3,
     options: [
-      { value: "trouble_falling_asleep", text: "I have trouble falling asleep" },
-      { value: "frequent_waking", text: "I wake up frequently during the night" },
-      { value: "not_enough_hours", text: "I don't get enough hours of sleep" },
-      { value: "feel_rested", text: "I generally wake up feeling rested" },
-      { value: "light_sleeper", text: "I'm a light sleeper" },
-      { value: "heavy_sleeper", text: "I'm a heavy sleeper" }
+      { text: "I sleep 7-9 hours consistently 😴", value: "good_duration" },
+      { text: "I have trouble falling asleep 🛌", value: "trouble_falling_asleep" },
+      { text: "I wake up frequently during the night 🌙", value: "frequent_waking" },
+      { text: "I don't get enough sleep hours ⏰", value: "not_enough_hours" },
+      { text: "I feel rested when I wake up ☀️", value: "feel_rested" }
     ]
   },
   {
     id: "energyLevel",
-    message: "Which best describes your energy patterns?",
+    message: "Thanks for sharing! How's your energy throughout the day? Select any that you experience:",
     multiChoice: true,
-    maxSelection: 3,
     options: [
-      { value: "morning_person", text: "I'm naturally a morning person" },
-      { value: "night_owl", text: "I'm more of a night owl" },
-      { value: "afternoon_crashes", text: "I experience afternoon energy crashes" },
-      { value: "steady_energy", text: "My energy stays fairly steady throughout the day" },
-      { value: "always_tired", text: "I often feel tired regardless of sleep" },
-      { value: "bursts_energy", text: "My energy comes in bursts" }
+      { text: "Pretty steady energy most days ⚡", value: "steady_energy" },
+      { text: "Morning fatigue and grogginess 🌅", value: "morning_fatigue" },
+      { text: "Afternoon energy crashes 📉", value: "afternoon_crashes" },
+      { text: "Evening energy dips 🌆", value: "evening_dips" },
+      { text: "Energy spikes after meals 🍽️", value: "post_meal_energy" }
+    ]
+  },
+  {
+    id: "digestionHealth",
+    message: "I hear you! Now let's talk about your tummy. What digestive experiences do you have? Select any that apply:",
+    multiChoice: true,
+    options: [
+      { text: "Generally good digestion 😊", value: "good_digestion" },
+      { text: "Bloating after meals 😮‍💨", value: "bloating" },
+      { text: "Irregular bowel movements 😕", value: "irregularity" },
+      { text: "Stomach discomfort or pain 😣", value: "discomfort" },
+      { text: "Gas or flatulence issues 💨", value: "gas" }
     ]
   },
   {
     id: "eatingHabits",
-    message: "What are your current eating patterns?",
+    message: "How do you approach your meals and eating habits? Select all that describe you:",
     multiChoice: true,
-    maxSelection: 3,
     options: [
-      { value: "regular_meal_times", text: "I eat at regular times each day" },
-      { value: "irregular_meal_times", text: "My meal times vary significantly" },
-      { value: "skipping_meals", text: "I often skip meals" },
-      { value: "emotional_eating", text: "I eat when I'm stressed or emotional" },
-      { value: "late_night_eating", text: "I often eat late at night" },
-      { value: "mindful_eating", text: "I try to eat mindfully and slowly" }
+      { text: "I cook at home regularly 🍳", value: "cook_at_home" },
+      { text: "I eat out frequently 🍽️", value: "eat_out" },
+      { text: "I sometimes skip meals ⏭️", value: "skip_meals" },
+      { text: "I eat late at night 🌙", value: "late_night_eating" },
+      { text: "I eat mindfully and slowly 🧘‍♀️", value: "mindful_eating" },
+      { text: "I eat quickly or on-the-go 🏃‍♀️", value: "quick_eating" }
+    ]
+  },
+  {
+    id: "bodyConstitution",
+    message: "Great! Now let's understand your natural constitution better. How would you describe your body and preferences? Select what resonates with you:",
+    multiChoice: true,
+    options: [
+      { text: "I tend to feel cold easily and prefer warmth 🔥", value: "cold_sensitive" },
+      { text: "I tend to run hot and prefer cooler environments ❄️", value: "heat_sensitive" },
+      { text: "I have a naturally slender build 🌿", value: "slender_build" },
+      { text: "I have a medium, athletic build 💪", value: "athletic_build" },
+      { text: "I have a heavier, solid build 🌳", value: "solid_build" },
+      { text: "I'm very active and energetic ⚡", value: "high_energy" },
+      { text: "I prefer calm, steady activities 🧘", value: "calm_nature" }
+    ]
+  },
+  {
+    id: "digestiveFire",
+    message: "Let's talk about your appetite and hunger patterns. How does your digestive fire feel? Select what applies:",
+    multiChoice: true,
+    options: [
+      { text: "I have a strong, regular appetite 🔥", value: "strong_appetite" },
+      { text: "My appetite varies from day to day 📈", value: "variable_appetite" },
+      { text: "I often don't feel very hungry 😐", value: "weak_appetite" },
+      { text: "I get very hangry when I miss meals 😤", value: "intense_hunger" },
+      { text: "I can easily skip meals without discomfort ✨", value: "can_skip_meals" },
+      { text: "I crave warm, cooked foods 🍲", value: "crave_warm_foods" },
+      { text: "I prefer cold, raw foods 🥗", value: "crave_cold_foods" }
+    ]
+  },
+  {
+    id: "eliminationPatterns",
+    message: "This is important for gut health - let's talk about your elimination patterns. How regular and comfortable are your bowel movements? Select what applies:",
+    multiChoice: true,
+    options: [
+      { text: "Very regular, once or twice daily ✅", value: "regular_daily" },
+      { text: "Somewhat irregular, every 2-3 days 📅", value: "irregular_timing" },
+      { text: "Often constipated or difficult 😕", value: "constipated" },
+      { text: "Sometimes loose or urgent 💨", value: "loose_stools" },
+      { text: "Generally comfortable and easy 😊", value: "comfortable" },
+      { text: "Often accompanied by gas or bloating 💨", value: "gas_bloating" }
     ]
   },
   {
     id: "foodReactions",
-    message: "Do you experience any of these after eating?",
+    message: "Let's understand how different foods affect you. What do you notice about your food preferences and reactions? Select all that apply:",
     multiChoice: true,
-    maxSelection: 4,
     options: [
-      { value: "bloating", text: "Bloating or gas" },
-      { value: "heartburn", text: "Heartburn or acid reflux" },
-      { value: "food_cravings", text: "Strong cravings for specific foods" },
-      { value: "energy_dips", text: "Energy dips after meals" },
-      { value: "mood_changes", text: "Mood changes related to eating" },
-      { value: "none", text: "None of these - I generally feel fine after eating" }
+      { text: "Dairy products make me feel heavy or congested 🥛", value: "dairy_sensitivity" },
+      { text: "Spicy foods upset my stomach 🌶️", value: "spice_sensitivity" },
+      { text: "I feel best with warm, cooked meals 🍲", value: "prefer_warm_foods" },
+      { text: "Raw foods sometimes feel hard to digest 🥗", value: "raw_food_difficulty" },
+      { text: "I crave sweet foods frequently 🍯", value: "sweet_cravings" },
+      { text: "Caffeine makes me jittery or anxious ☕", value: "caffeine_sensitivity" },
+      { text: "I feel great after eating most foods 😊", value: "good_food_tolerance" }
     ]
   },
+  {
+    id: "dietaryRestrictions",
+    message: "Almost done! Do you follow any specific dietary preferences or have restrictions I should know about? This helps me tailor your recommendations perfectly. Select all that apply:",
+    multiChoice: true,
+    options: [
+      { text: "I eat everything with no restrictions 🍽️", value: "no_restrictions" },
+      { text: "Vegetarian (no meat or fish) 🌱", value: "vegetarian" },
+      { text: "Vegan (no animal products) 🌿", value: "vegan" },
+      { text: "Gluten-free or gluten sensitive 🌾", value: "gluten_free" },
+      { text: "Dairy-free or lactose intolerant 🥛", value: "dairy_free" },
+      { text: "Low FODMAP for digestive issues 🥬", value: "low_fodmap" },
+      { text: "Keto or low-carb lifestyle 🥑", value: "keto_low_carb" },
+      { text: "Intermittent fasting practice ⏰", value: "intermittent_fasting" },
+      { text: "Nut allergies or sensitivities 🥜", value: "nut_allergies" }
+    ]
+  }
 ];
 
 export default function Intake() {
   const [currentStep, setCurrentStep] = useState(0);
   const [responses, setResponses] = useState<Record<string, string | string[]>>({});
   const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
-  const [emailInput, setEmailInput] = useState("");
-  const [showSignupPrompt, setShowSignupPrompt] = useState(false);
+  const [chatHistory, setChatHistory] = useState<Array<{type: 'coach' | 'user', message: string}>>([]);
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const { isAuthenticated, user } = useAuth();
+  const [showLoginPrompt, setShowLoginPrompt] = useState(false);
 
   const submitIntakeMutation = useMutation({
     mutationFn: async (data: any) => {
@@ -138,8 +152,8 @@ export default function Intake() {
         title: "Assessment Complete! 🎉",
         description: "Your personalized insights are ready.",
       });
-      // Redirect to detailed insights report instead of basic insights
-      setLocation(`/insights-report/${data.userId}`);
+      // Always go to insights immediately, regardless of auth status
+      setLocation(`/insights/${data.userId}`);
     },
     onError: (error) => {
       console.error("Intake submission failed:", error);
@@ -151,37 +165,32 @@ export default function Intake() {
     }
   });
 
-  // Use all questions regardless of auth status (no email question anymore)
-  const filteredQuestions = questions;
+  // Use filtered questions and adjusted progress
 
-  const currentQuestion = filteredQuestions[currentStep];
-  const progress = ((currentStep + 1) / filteredQuestions.length) * 100;
-
-  // Reset selected options when question changes
-  useEffect(() => {
-    setSelectedOptions([]);
-    setEmailInput("");
-  }, [currentStep]);
-
-  const handleSingleChoice = (optionValue: string) => {
-    // Store single choice as array for backend compatibility
-    const newResponses = { ...responses, [currentQuestion.id]: [optionValue] };
-    setResponses(newResponses);
+  const handleResponse = (value: string, displayText: string) => {
+    // Add user response to chat history
+    setChatHistory(prev => [...prev, { type: 'user', message: displayText }]);
     
+    // Store response
+    const newResponses = { ...responses, [adjustedCurrentQuestion.id]: value };
+    setResponses(newResponses);
+
+    // Reset selected options for next question
+    setSelectedOptions([]);
+
+    // Move to next question or submit
     setTimeout(() => {
       if (currentStep < filteredQuestions.length - 1) {
         setCurrentStep(currentStep + 1);
+        setChatHistory(prev => [...prev, { type: 'coach', message: filteredQuestions[currentStep + 1].message }]);
       } else {
-        // End of questionnaire - show signup prompt or submit if authenticated
-        if (isAuthenticated) {
-          submitForm(newResponses);
-        } else {
-          // Store responses and show signup prompt
-          setResponses(newResponses);
-          setShowSignupPrompt(true);
-        }
+        // Submit intake - add email if authenticated
+        const finalResponses = isAuthenticated 
+          ? { ...newResponses, email: user?.email || 'authenticated@user.com' }
+          : newResponses;
+        submitIntakeMutation.mutate(finalResponses);
       }
-    }, 300);
+    }, 1000);
   };
 
   const toggleOption = (value: string) => {
@@ -195,201 +204,212 @@ export default function Intake() {
   const handleMultiChoiceContinue = () => {
     if (selectedOptions.length === 0) return;
     
-    const newResponses = { ...responses, [currentQuestion.id]: selectedOptions };
+    // Create display text for selected options
+    const selectedTexts = adjustedCurrentQuestion.options
+      ?.filter(opt => selectedOptions.includes(opt.value))
+      .map(opt => opt.text) || [];
+    
+    const displayText = selectedTexts.length > 1 
+      ? `I selected: ${selectedTexts.join(', ')}`
+      : selectedTexts[0] || '';
+
+    // Store multi-choice response as array
+    const newResponses = { ...responses, [adjustedCurrentQuestion.id]: selectedOptions };
+    
+    // Add user response to chat history
+    setChatHistory(prev => [...prev, { type: 'user', message: displayText }]);
     setResponses(newResponses);
+
+    // Reset selected options
     setSelectedOptions([]);
 
+    // Move to next question or submit
     setTimeout(() => {
       if (currentStep < filteredQuestions.length - 1) {
         setCurrentStep(currentStep + 1);
+        setChatHistory(prev => [...prev, { type: 'coach', message: filteredQuestions[currentStep + 1].message }]);
       } else {
-        // End of questionnaire - show signup prompt or submit if authenticated
-        if (isAuthenticated) {
-          submitForm(newResponses);
-        } else {
-          // Store responses and show signup prompt
-          setResponses(newResponses);
-          setShowSignupPrompt(true);
-        }
+        // Submit intake - add email if authenticated
+        const finalResponses = isAuthenticated 
+          ? { ...newResponses, email: user?.email || 'authenticated@user.com' }
+          : newResponses;
+        submitIntakeMutation.mutate(finalResponses);
       }
-    }, 300);
+    }, 1000);
   };
 
-  const handleEmailSubmit = () => {
-    if (!emailInput.trim()) return;
-    
-    const newResponses = { ...responses, email: emailInput.trim() };
-    submitForm(newResponses);
-  };
 
-  const submitForm = (finalResponses: Record<string, string | string[]>) => {
-    // Ensure all required fields exist as arrays with defaults
-    const submissionData = {
-      sleepQuality: finalResponses.sleepQuality || [],
-      energyLevel: finalResponses.energyLevel || [],
-      digestionHealth: [], // Not used in current questions but required by schema
-      eatingHabits: finalResponses.eatingHabits || [],
-      bodyConstitution: finalResponses.bodyConstitution || [],
-      digestiveFire: finalResponses.digestiveFire || [],
-      eliminationPatterns: finalResponses.eliminationPatterns || [],
-      foodReactions: finalResponses.foodReactions || [],
-      dietaryRestrictions: [], // Not used in current questions but required by schema
-      email: isAuthenticated ? user?.email || 'authenticated@user.com' : 'temp@example.com'
-    };
-    submitIntakeMutation.mutate(submissionData);
-  };
+  // Filter out email question if user is authenticated
+  const filteredQuestions = isAuthenticated 
+    ? questions.filter(q => q.id !== 'email')
+    : questions;
 
-  // When user signs up after questionnaire, submit responses and redirect to detailed insights
-  const handleSignupSuccess = (userId: string) => {
-    const submissionData = {
-      sleepQuality: responses.sleepQuality || [],
-      energyLevel: responses.energyLevel || [],
-      digestionHealth: [],
-      eatingHabits: responses.eatingHabits || [],
-      bodyConstitution: responses.bodyConstitution || [],
-      digestiveFire: responses.digestiveFire || [],
-      eliminationPatterns: responses.eliminationPatterns || [],
-      foodReactions: responses.foodReactions || [],
-      dietaryRestrictions: [],
-      email: user?.email || 'authenticated@user.com'
-    };
-    
-    // Submit intake and redirect to detailed insights
-    submitIntakeMutation.mutate(submissionData);
-  };
+  const adjustedCurrentQuestion = filteredQuestions[currentStep];
+  const adjustedProgress = ((currentStep + 1) / filteredQuestions.length) * 100;
 
-  // Show signup prompt if questionnaire is complete and user is not authenticated
-  if (showSignupPrompt && !isAuthenticated) {
-    return (
-      <div className="min-h-screen bg-background py-8">
-        <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Card className="shadow-lg">
-            <CardContent className="p-6 md:p-8 text-center">
-              <div className="mb-8">
-                <div className="w-16 h-16 bg-primary rounded-full flex items-center justify-center mx-auto mb-4">
-                  <span className="text-2xl">🎉</span>
-                </div>
-                <h2 className="text-2xl font-bold text-foreground mb-2">
-                  Assessment Complete!
-                </h2>
-                <p className="text-muted-foreground">
-                  Sign up to view your personalized wellness insights and start your journey to better health.
-                </p>
-              </div>
-              
-              <div className="space-y-4">
-                <Button 
-                  size="lg" 
-                  className="w-full"
-                  onClick={() => setLocation('/login')}
-                  data-testid="button-signup-prompt"
-                >
-                  Sign Up to View Your Insights
-                </Button>
-                
-                <p className="text-sm text-muted-foreground">
-                  Already have an account?{' '}
-                  <button 
-                    onClick={() => setLocation('/login')}
-                    className="text-primary hover:underline"
-                  >
-                    Sign in here
-                  </button>
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-    );
-  }
+  // Initialize first question
+  useEffect(() => {
+    if (chatHistory.length === 0 && adjustedCurrentQuestion) {
+      setChatHistory([{ type: 'coach', message: adjustedCurrentQuestion.message }]);
+    }
+  }, [adjustedCurrentQuestion, chatHistory.length]);
 
-  if (!currentQuestion) {
-    return <div>Loading...</div>;
-  }
+  // Reset selected options when question changes
+  useEffect(() => {
+    setSelectedOptions([]);
+  }, [currentStep]);
+
+  // Auto-scroll to show new questions
+  useEffect(() => {
+    if (chatHistory.length > 0) {
+      // Small delay to ensure DOM is updated
+      setTimeout(() => {
+        const chatContainer = document.querySelector('[data-testid="chat-container"]');
+        if (chatContainer) {
+          // Scroll to show the latest coach message (question)
+          const coachMessages = chatContainer.querySelectorAll('[data-coach-message="true"]');
+          const lastCoachMessage = coachMessages[coachMessages.length - 1];
+          if (lastCoachMessage) {
+            lastCoachMessage.scrollIntoView({ 
+              behavior: 'smooth', 
+              block: 'center' 
+            });
+          }
+        }
+      }, 100);
+    }
+  }, [chatHistory]);
 
   return (
     <div className="min-h-screen bg-background py-8">
       <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
-        <Card className="shadow-lg min-h-[600px] flex flex-col">
-          <CardContent className="p-6 md:p-8 flex-1 flex flex-col">
+        <Card className="shadow-lg">
+          <CardContent className="p-6 md:p-8">
             {/* Progress Indicator */}
             <div className="mb-8">
               <div className="flex items-center justify-between text-sm text-muted-foreground mb-2">
                 <span>Step {currentStep + 1} of {filteredQuestions.length}</span>
-                <span>{Math.round(progress)}% complete</span>
+                <span>{Math.round(adjustedProgress)}% complete</span>
               </div>
-              <Progress value={progress} className="h-2" data-testid="progress-intake" />
+              <Progress value={adjustedProgress} className="h-2" data-testid="progress-intake" />
             </div>
 
-            {/* Current Question - Fixed positioning */}
-            <div className="mb-8 min-h-[120px] flex items-start">
-              <div className="flex items-start space-x-3 w-full">
-                <div className="w-10 h-10 bg-primary rounded-full flex items-center justify-center flex-shrink-0">
-                  <span className="text-primary-foreground">🌿</span>
+            {/* Chat Container */}
+            <div className="space-y-4 mb-4 min-h-[200px]" data-testid="chat-container">
+              {chatHistory.map((message, index) => (
+                <div 
+                  key={index} 
+                  data-coach-message={message.type === 'coach' ? 'true' : 'false'}
+                >
+                  <ChatBubble 
+                    type={message.type} 
+                    message={message.message} 
+                  />
                 </div>
-                <div className="bg-secondary p-4 rounded-2xl rounded-tl-lg flex-1">
-                  <p className="text-foreground text-lg font-medium leading-relaxed">{currentQuestion.message}</p>
-                </div>
-              </div>
+              ))}
             </div>
 
             {/* Response Options */}
-            <div className="space-y-3 flex-1" data-testid="response-options">
-              {currentQuestion.multiChoice ? (
-                /* Multi-choice options */
-                <>
-                  {currentQuestion.options?.map((option, index) => (
-                    <div
-                      key={index}
-                      className={`p-4 border rounded-lg cursor-pointer transition-colors ${
-                        selectedOptions.includes(option.value) 
-                          ? 'border-primary bg-primary/5' 
-                          : 'border-border hover:bg-muted'
-                      }`}
-                      onClick={() => toggleOption(option.value)}
-                      data-testid={`checkbox-option-${index}`}
-                    >
-                      <div className="flex items-center space-x-3">
-                        <div className={`w-5 h-5 border-2 rounded flex items-center justify-center ${
+            {adjustedCurrentQuestion && (
+              <div className="space-y-2" data-testid="response-options">
+                {adjustedCurrentQuestion.multiChoice ? (
+                  /* Multi-choice options with checkboxes */
+                  <>
+                    {adjustedCurrentQuestion.options?.map((option, index) => (
+                      <div
+                        key={index}
+                        className={`p-4 border rounded-lg cursor-pointer transition-colors ${
                           selectedOptions.includes(option.value) 
-                            ? 'border-primary bg-primary' 
-                            : 'border-border'
-                        }`}>
-                          {selectedOptions.includes(option.value) && (
-                            <span className="text-primary-foreground text-xs">✓</span>
-                          )}
+                            ? 'border-primary bg-primary/5' 
+                            : 'border-border hover:bg-muted'
+                        }`}
+                        onClick={() => toggleOption(option.value)}
+                        data-testid={`checkbox-option-${index}`}
+                      >
+                        <div className="flex items-center space-x-3">
+                          <div className={`w-5 h-5 border-2 rounded flex items-center justify-center ${
+                            selectedOptions.includes(option.value) 
+                              ? 'border-primary bg-primary' 
+                              : 'border-border'
+                          }`}>
+                            {selectedOptions.includes(option.value) && (
+                              <span className="text-primary-foreground text-xs">✓</span>
+                            )}
+                          </div>
+                          <span className="text-foreground">{option.text}</span>
                         </div>
-                        <span className="text-foreground">{option.text}</span>
                       </div>
-                    </div>
-                  ))}
-                  <Button
-                    className="w-full mt-4"
-                    onClick={handleMultiChoiceContinue}
-                    disabled={selectedOptions.length === 0}
-                    data-testid="button-continue-multi"
-                  >
-                    Continue ({selectedOptions.length} selected)
-                  </Button>
-                </>
-              ) : (
-                /* Single choice options */
-                currentQuestion.options?.map((option, index) => (
-                  <div
-                    key={index}
-                    className="p-4 border border-border rounded-lg cursor-pointer transition-colors hover:bg-muted"
-                    onClick={() => handleSingleChoice(option.value)}
-                    data-testid={`single-option-${index}`}
-                  >
-                    <span className="text-foreground">{option.text}</span>
-                  </div>
-                ))
-              )}
-            </div>
+                    ))}
+                    <Button
+                      className="w-full mt-4"
+                      onClick={handleMultiChoiceContinue}
+                      disabled={selectedOptions.length === 0 || submitIntakeMutation.isPending}
+                      data-testid="button-continue-multi"
+                    >
+                      Continue ({selectedOptions.length} selected)
+                    </Button>
+                  </>
+                ) : (
+                  /* Single-choice options */
+                  adjustedCurrentQuestion.options?.map((option, index) => (
+                    <Button
+                      key={index}
+                      variant="outline"
+                      className="w-full p-4 h-auto text-left justify-start hover:bg-muted transition-colors"
+                      onClick={() => handleResponse(option.value, option.text)}
+                      disabled={submitIntakeMutation.isPending}
+                      data-testid={`response-option-${index}`}
+                    >
+                      {option.text}
+                    </Button>
+                  ))
+                )}
+              </div>
+            )}
+
+
           </CardContent>
         </Card>
       </div>
     </div>
+  );
+}
+
+function EmailInput({ onSubmit, isLoading }: { onSubmit: (email: string) => void, isLoading: boolean }) {
+  const [email, setEmail] = useState("");
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (email && email.includes("@")) {
+      onSubmit(email);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4" data-testid="form-email">
+      <div className="flex gap-3">
+        <input
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="Enter your email address"
+          className="flex-1 px-4 py-3 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+          required
+          disabled={isLoading}
+          data-testid="input-email"
+        />
+        <Button 
+          type="submit" 
+          disabled={!email || isLoading}
+          className="px-6 py-3"
+          data-testid="button-submit-email"
+        >
+          {isLoading ? "Processing..." : "Continue"}
+        </Button>
+      </div>
+      <p className="text-xs text-muted-foreground text-center">
+        We'll never spam you. Unsubscribe anytime.
+      </p>
+    </form>
   );
 }
