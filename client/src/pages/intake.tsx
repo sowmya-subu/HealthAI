@@ -259,24 +259,25 @@ export default function Intake() {
     setSelectedOptions([]);
   }, [currentStep]);
 
-  // Auto-scroll to show new questions
+  // Auto-scroll to keep current question visible
   useEffect(() => {
     if (chatHistory.length > 0) {
       // Small delay to ensure DOM is updated
       setTimeout(() => {
         const chatContainer = document.querySelector('[data-testid="chat-container"]');
         if (chatContainer) {
-          // Scroll to show the latest coach message (question)
+          // Find the latest coach message (current question)
           const coachMessages = chatContainer.querySelectorAll('[data-coach-message="true"]');
-          const lastCoachMessage = coachMessages[coachMessages.length - 1];
-          if (lastCoachMessage) {
-            lastCoachMessage.scrollIntoView({ 
+          const currentQuestion = coachMessages[coachMessages.length - 1];
+          if (currentQuestion) {
+            // Scroll to show the question at the top of the view, not centered
+            currentQuestion.scrollIntoView({ 
               behavior: 'smooth', 
-              block: 'center' 
+              block: 'start' 
             });
           }
         }
-      }, 100);
+      }, 150);
     }
   }, [chatHistory]);
 
