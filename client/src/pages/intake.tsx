@@ -116,11 +116,6 @@ const questions: Question[] = [
       { value: "none", text: "None of these - I generally feel fine after eating" }
     ]
   },
-  {
-    id: "email",
-    message: "What's your email address? (We'll use this to save your results)",
-    options: []
-  }
 ];
 
 export default function Intake() {
@@ -128,6 +123,7 @@ export default function Intake() {
   const [responses, setResponses] = useState<Record<string, string | string[]>>({});
   const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
   const [emailInput, setEmailInput] = useState("");
+  const [showSignupPrompt, setShowSignupPrompt] = useState(false);
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const { isAuthenticated, user } = useAuth();
@@ -142,7 +138,8 @@ export default function Intake() {
         title: "Assessment Complete! 🎉",
         description: "Your personalized insights are ready.",
       });
-      setLocation(`/insights/${data.userId}`);
+      // Redirect to detailed insights report instead of basic insights
+      setLocation(`/insights-report/${data.userId}`);
     },
     onError: (error) => {
       console.error("Intake submission failed:", error);
@@ -154,10 +151,8 @@ export default function Intake() {
     }
   });
 
-  // Filter out email question if user is authenticated
-  const filteredQuestions = isAuthenticated 
-    ? questions.filter(q => q.id !== 'email')
-    : questions;
+  // Use all questions regardless of auth status (no email question anymore)
+  const filteredQuestions = questions;
 
   const currentQuestion = filteredQuestions[currentStep];
   const progress = ((currentStep + 1) / filteredQuestions.length) * 100;
@@ -177,7 +172,14 @@ export default function Intake() {
       if (currentStep < filteredQuestions.length - 1) {
         setCurrentStep(currentStep + 1);
       } else {
-        submitForm(newResponses);
+        // End of questionnaire - show signup prompt or submit if authenticated
+        if (isAuthenticated) {
+          submitForm(newResponses);
+        } else {
+          // Store responses and show signup prompt
+          setResponses(newResponses);
+          setShowSignupPrompt(true);
+        }
       }
     }, 300);
   };
@@ -201,7 +203,14 @@ export default function Intake() {
       if (currentStep < filteredQuestions.length - 1) {
         setCurrentStep(currentStep + 1);
       } else {
-        submitForm(newResponses);
+        // End of questionnaire - show signup prompt or submit if authenticated
+        if (isAuthenticated) {
+          submitForm(newResponses);
+        } else {
+          // Store responses and show signup prompt
+          setResponses(newResponses);
+          setShowSignupPrompt(true);
+        }
       }
     }, 300);
   };
@@ -225,10 +234,75 @@ export default function Intake() {
       eliminationPatterns: finalResponses.eliminationPatterns || [],
       foodReactions: finalResponses.foodReactions || [],
       dietaryRestrictions: [], // Not used in current questions but required by schema
-      email: isAuthenticated ? user?.email || 'authenticated@user.com' : finalResponses.email
+      email: isAuthenticated ? user?.email || 'authenticated@user.com' : 'temp@example.com'
     };
     submitIntakeMutation.mutate(submissionData);
   };
+
+  // When user signs up after questionnaire, submit responses and redirect to detailed insights
+  const handleSignupSuccess = (userId: string) => {
+    const submissionData = {
+      sleepQuality: responses.sleepQuality || [],
+      energyLevel: responses.energyLevel || [],
+      digestionHealth: [],
+      eatingHabits: responses.eatingHabits || [],
+      bodyConstitution: responses.bodyConstitution || [],
+      digestiveFire: responses.digestiveFire || [],
+      eliminationPatterns: responses.eliminationPatterns || [],
+      foodReactions: responses.foodReactions || [],
+      dietaryRestrictions: [],
+      email: user?.email || 'authenticated@user.com'
+    };
+    
+    // Submit intake and redirect to detailed insights
+    submitIntakeMutation.mutate(submissionData);
+  };
+
+  // Show signup prompt if questionnaire is complete and user is not authenticated
+  if (showSignupPrompt && !isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-background py-8">
+        <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
+          <Card className="shadow-lg">
+            <CardContent className="p-6 md:p-8 text-center">
+              <div className="mb-8">
+                <div className="w-16 h-16 bg-primary rounded-full flex items-center justify-center mx-auto mb-4">
+                  <span className="text-2xl">🎉</span>
+                </div>
+                <h2 className="text-2xl font-bold text-foreground mb-2">
+                  Assessment Complete!
+                </h2>
+                <p className="text-muted-foreground">
+                  Sign up to view your personalized wellness insights and start your journey to better health.
+                </p>
+              </div>
+              
+              <div className="space-y-4">
+                <Button 
+                  size="lg" 
+                  className="w-full"
+                  onClick={() => setLocation('/login')}
+                  data-testid="button-signup-prompt"
+                >
+                  Sign Up to View Your Insights
+                </Button>
+                
+                <p className="text-sm text-muted-foreground">
+                  Already have an account?{' '}
+                  <button 
+                    onClick={() => setLocation('/login')}
+                    className="text-primary hover:underline"
+                  >
+                    Sign in here
+                  </button>
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
 
   if (!currentQuestion) {
     return <div>Loading...</div>;
@@ -262,27 +336,7 @@ export default function Intake() {
 
             {/* Response Options */}
             <div className="space-y-3 flex-1" data-testid="response-options">
-              {currentQuestion.id === 'email' ? (
-                /* Email input */
-                <div className="space-y-4">
-                  <input
-                    type="email"
-                    value={emailInput}
-                    onChange={(e) => setEmailInput(e.target.value)}
-                    placeholder="Enter your email address"
-                    className="w-full p-4 border border-border rounded-lg text-foreground bg-background focus:ring-2 focus:ring-primary focus:border-transparent"
-                    data-testid="input-email"
-                  />
-                  <Button
-                    className="w-full"
-                    onClick={handleEmailSubmit}
-                    disabled={!emailInput.trim() || submitIntakeMutation.isPending}
-                    data-testid="button-submit-email"
-                  >
-                    {submitIntakeMutation.isPending ? "Submitting..." : "Complete Assessment"}
-                  </Button>
-                </div>
-              ) : currentQuestion.multiChoice ? (
+              {currentQuestion.multiChoice ? (
                 /* Multi-choice options */
                 <>
                   {currentQuestion.options?.map((option, index) => (
